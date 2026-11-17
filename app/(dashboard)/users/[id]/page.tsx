@@ -109,7 +109,7 @@ export default function AppUserDetailPage() {
           {error || "用户不存在"}
         </div>
         <div style={{ marginTop: 16 }}>
-          <Link className="vh-btn vh-btn-secondary" href="/virtheart/users">
+          <Link className="vh-btn vh-btn-secondary" href="/users">
             返回用户列表
           </Link>
         </div>
@@ -125,7 +125,7 @@ export default function AppUserDetailPage() {
       <div className="vh-page-header">
         <div className="vh-page-heading">
           <div className="vh-inline">
-            <Link className="vh-link" href="/virtheart/users">
+            <Link className="vh-link" href="/users">
               <Icon name="arrow" size={14} style={{ transform: "rotate(180deg)" }} />
               返回
             </Link>
@@ -386,7 +386,7 @@ export default function AppUserDetailPage() {
               <h2 className="vh-card-title">最近反馈</h2>
               <p className="vh-card-desc">共 {stats.feedback_total} 条，最近 5 条。</p>
             </div>
-            <Link className="vh-link" href="/virtheart/feedback">
+            <Link className="vh-link" href="/feedback">
               去处理
               <Icon name="arrow" size={14} />
             </Link>

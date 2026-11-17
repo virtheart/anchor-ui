@@ -1,3 +1,9 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 .vh-root {
   --vh-canvas: #f4f5f1;
   --vh-surface: #ffffff;

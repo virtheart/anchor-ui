@@ -201,7 +201,7 @@ export default function OverviewPage() {
               </div>
               <div className="vh-card-footer">
                 <span className="vh-hint">密码不会在后台回显</span>
-                <Link className="vh-link" href="/virtheart/settings/email">
+                <Link className="vh-link" href="/settings/email">
                   管理邮件设置
                   <Icon name="arrow" size={14} />
                 </Link>
@@ -214,7 +214,7 @@ export default function OverviewPage() {
                   <h2 className="vh-card-title">最近操作</h2>
                   <p className="vh-card-desc">后台最近 8 条审计记录。</p>
                 </div>
-                <Link className="vh-link" href="/virtheart/audit">
+                <Link className="vh-link" href="/audit">
                   查看全部
                   <Icon name="arrow" size={14} />
                 </Link>

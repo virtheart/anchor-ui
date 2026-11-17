@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  basePath: "/virtheart",
   allowedDevOrigins: ["todo.virtheart.com"],
   experimental: {
     agentFeedback: true,

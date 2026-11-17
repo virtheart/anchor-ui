@@ -19,48 +19,62 @@ type NavItem = {
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "工作台",
-    items: [{ href: "/virtheart", label: "概览", icon: "overview" }],
+    items: [{ href: "/", label: "概览", icon: "overview" }],
   },
   {
     label: "运营",
     items: [
-      { href: "/virtheart/metrics", label: "产品指标", icon: "chart" },
-      { href: "/virtheart/usage", label: "助手用量", icon: "sparkles" },
-      { href: "/virtheart/feedback", label: "意见反馈", icon: "chat" },
-      { href: "/virtheart/membership", label: "会员与兑换码", icon: "card" },
+      { href: "/metrics", label: "产品指标", icon: "chart" },
+      { href: "/usage", label: "助手用量", icon: "sparkles" },
+      { href: "/feedback", label: "意见反馈", icon: "chat" },
+      { href: "/membership", label: "会员与兑换码", icon: "card" },
     ],
   },
   {
     label: "管理",
     items: [
-      { href: "/virtheart/users", label: "App 用户", icon: "users" },
-      { href: "/virtheart/settings/login", label: "登录与第三方", icon: "key" },
-      { href: "/virtheart/settings/email", label: "邮件设置", icon: "mail" },
-      { href: "/virtheart/settings/sms", label: "短信设置", icon: "phone" },
-      { href: "/virtheart/admins", label: "管理员", icon: "shield" },
-      { href: "/virtheart/audit", label: "审计日志", icon: "audit" },
+      { href: "/users", label: "App 用户", icon: "users" },
+      { href: "/settings/login", label: "登录与第三方", icon: "key" },
+      { href: "/settings/email", label: "邮件设置", icon: "mail" },
+      { href: "/settings/sms", label: "短信设置", icon: "phone" },
+      { href: "/admins", label: "管理员", icon: "shield" },
+      { href: "/audit", label: "审计日志", icon: "audit" },
     ],
   },
   {
     label: "系统",
-    items: [{ href: "/virtheart/ops", label: "搜索与队列", icon: "server" }],
+    items: [{ href: "/ops", label: "搜索与队列", icon: "server" }],
   },
 ];
 
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
+const BASE_PATH = "/virtheart";
+
+function routePath(pathname: string): string {
+  if (pathname === BASE_PATH) {
+    return "/";
+  }
+  if (pathname.startsWith(`${BASE_PATH}/`)) {
+    return pathname.slice(BASE_PATH.length);
+  }
+  return pathname;
+}
+
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/virtheart") {
-    return pathname === href;
+  const path = routePath(pathname);
+  if (href === "/") {
+    return path === href;
   }
-  if (href === "/virtheart/users") {
-    return pathname === href || pathname.startsWith("/virtheart/users/");
+  if (href === "/users") {
+    return path === href || path.startsWith("/users/");
   }
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return path === href || path.startsWith(`${href}/`);
 }
 
 function pageTitle(pathname: string): string {
-  if (pathname.startsWith("/virtheart/users/")) {
+  const path = routePath(pathname);
+  if (path.startsWith("/users/")) {
     return "用户详情";
   }
   return NAV_ITEMS.find((item) => isActive(pathname, item.href))?.label ?? "管理后台";
@@ -92,7 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           return;
         }
         if (response.status === 401) {
-          router.replace("/virtheart/login");
+          router.replace("/login");
           return;
         }
         if (!response.ok) {
@@ -118,7 +132,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    const handleUnauthorized = () => router.replace("/virtheart/login");
+    const handleUnauthorized = () => router.replace("/login");
     window.addEventListener("anchor:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("anchor:unauthorized", handleUnauthorized);
   }, [router]);
@@ -133,7 +147,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         setLoggingOut(false);
         return;
       }
-      router.replace("/virtheart/login");
+      router.replace("/login");
       router.refresh();
     } catch {
       setError("退出失败，请检查网络连接后重试。");
@@ -165,7 +179,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Icon name="refresh" size={16} />
           重新加载
         </button>
-        <Link className="vh-btn vh-btn-secondary" href="/virtheart/login">
+        <Link className="vh-btn vh-btn-secondary" href="/login">
           前往登录
         </Link>
       </div>

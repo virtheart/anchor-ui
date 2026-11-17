@@ -20,7 +20,7 @@ export default function LoginPage() {
       try {
         const response = await adminFetch("/api/admin/auth/me");
         if (!cancelled && response.ok) {
-          router.replace("/virtheart");
+          router.replace("/");
         }
       } catch {
         // keep the login form usable when the API is unavailable
@@ -50,7 +50,7 @@ export default function LoginPage() {
         setError(await readError(response));
         return;
       }
-      router.replace("/virtheart");
+      router.replace("/");
       router.refresh();
     } catch {
       setError("无法连接后台服务，请确认 API 已启动。");
