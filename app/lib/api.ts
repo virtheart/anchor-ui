@@ -549,6 +549,61 @@ export async function readError(response: Response): Promise<string> {
   return `请求失败（HTTP ${response.status}）`;
 }
 
+export type GetuiSettings = {
+  enabled: boolean;
+  app_id: string;
+  app_key: string;
+  app_secret_set: boolean;
+  master_secret_set: boolean;
+  xiaomi_channel_id: string | null;
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type GetuiSettingsPayload = {
+  enabled: boolean;
+  app_id: string;
+  app_key: string;
+  app_secret?: string;
+  master_secret?: string;
+  xiaomi_channel_id: string | null;
+  clear_app_secret?: boolean;
+  clear_master_secret?: boolean;
+};
+
+export type PushTestResult = {
+  accepted: number;
+  failed: number;
+  message: string;
+};
+
+export type PushTargets = {
+  active_users: number;
+  devices: number;
+  push_users: number;
+  getui_configured: boolean;
+};
+
+export type PushCampaign = {
+  id: string;
+  title: string;
+  body: string;
+  target: "all" | "users";
+  status: "pending" | "sent" | "partial" | "failed";
+  user_count: number;
+  cid_count: number;
+  sent_count: number;
+  failed_count: number;
+  error: string | null;
+  detail: Record<string, unknown>;
+  created_at: string;
+  sent_at: string | null;
+};
+
+export type PushCampaignList = {
+  items: PushCampaign[];
+};
+
 export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await adminFetch(path, init);
   if (response.status === 401) {
