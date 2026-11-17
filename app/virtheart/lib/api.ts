@@ -1,0 +1,567 @@
+export type Admin = {
+  id: string;
+  email: string;
+  display_name: string;
+  role: string;
+  last_login_at: string | null;
+};
+
+export type MeResponse = {
+  admin: Admin;
+  session_expires_at: string;
+};
+
+export type EmailSettings = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  security: "ssl" | "starttls" | "none";
+  username: string;
+  from_name: string;
+  from_address: string;
+  reply_to: string | null;
+  timeout_seconds: number;
+  password_set: boolean;
+  updated_at: string | null;
+};
+
+export type EmailSettingsPayload = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  security: "ssl" | "starttls" | "none";
+  username: string;
+  password?: string;
+  from_name: string;
+  from_address: string;
+  reply_to: string | null;
+  timeout_seconds: number;
+  clear_password?: boolean;
+};
+
+export type EmailTestResult = {
+  status: "sent";
+  message: string;
+  outbox_id: string;
+  to: string;
+};
+
+export type SmsSettings = {
+  enabled: boolean;
+  endpoint: string;
+  access_key_id: string;
+  sign_name: string;
+  template_code: string;
+  template_param_name: string;
+  secret_set: boolean;
+  updated_at: string | null;
+};
+
+export type SmsSettingsPayload = {
+  enabled: boolean;
+  endpoint: string;
+  access_key_id: string;
+  access_key_secret?: string;
+  sign_name: string;
+  template_code: string;
+  template_param_name: string;
+  clear_access_key_secret?: boolean;
+};
+
+export type SmsTestResult = {
+  status: "sent";
+  message: string;
+  to: string;
+};
+
+export type OAuthSettings = {
+  enabled: boolean;
+  app_id: string;
+  secret_set: boolean;
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type OAuthSettingsPayload = {
+  enabled: boolean;
+  app_id: string;
+  app_secret?: string;
+  clear_app_secret?: boolean;
+};
+
+export type AlipaySettings = {
+  enabled: boolean;
+  sandbox: boolean;
+  app_id: string;
+  pid: string;
+  alipay_public_key: string;
+  private_key_set: boolean;
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type AlipaySettingsPayload = {
+  enabled: boolean;
+  sandbox: boolean;
+  app_id: string;
+  pid: string;
+  alipay_public_key: string;
+  app_private_key?: string;
+  clear_app_private_key?: boolean;
+};
+
+export type DouyinSettings = {
+  enabled: boolean;
+  client_key: string;
+  secret_set: boolean;
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type DouyinSettingsPayload = {
+  enabled: boolean;
+  client_key: string;
+  client_secret?: string;
+  clear_client_secret?: boolean;
+};
+
+export type AuthSettings = {
+  sms_login_enabled: boolean;
+  sms_reset_enabled: boolean;
+  password_min_length: number;
+  password_max_length: number;
+  password_require_letter: boolean;
+  password_require_digit: boolean;
+  password_require_symbol: boolean;
+  updated_at: string | null;
+};
+
+export type AuthSettingsPayload = Omit<AuthSettings, "updated_at">;
+
+export type AppUser = {
+  id: string;
+  phone: string | null;
+  email: string | null;
+  display_name: string;
+  avatar_url: string | null;
+  status: "active" | "disabled";
+  last_login_at: string | null;
+  created_at: string;
+  active_sessions: number;
+};
+
+export type AppUserList = {
+  items: AppUser[];
+  total: number;
+};
+
+export type AuditLog = {
+  id: number;
+  admin_user_id: string | null;
+  admin_email: string | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  ip: string | null;
+  created_at: string;
+};
+
+export type AuditLogList = {
+  items: AuditLog[];
+  total: number;
+};
+
+export type Overview = {
+  admin_count: number;
+  active_admin_count: number;
+  email: {
+    pending: number;
+    sending: number;
+    sent: number;
+    failed: number;
+  };
+  email_configured: boolean;
+  email_host: string;
+  email_from_address: string;
+  audit_events_7d: number;
+  recent_audits: AuditLog[];
+};
+
+export type FeedbackStatus = "open" | "in_progress" | "resolved" | "closed";
+export type FeedbackCategory = "bug" | "idea" | "other";
+
+export type FeedbackItem = {
+  id: string;
+  app_user_id: string;
+  user_display_name: string | null;
+  user_phone: string | null;
+  user_email: string | null;
+  category: FeedbackCategory;
+  content: string;
+  contact: string | null;
+  page: string | null;
+  app_version: string | null;
+  platform: string | null;
+  status: FeedbackStatus;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+};
+
+export type FeedbackList = {
+  items: FeedbackItem[];
+  total: number;
+  counts: Record<FeedbackStatus, number>;
+};
+
+export type RedemptionCode = {
+  id: string;
+  code: string;
+  plan: string;
+  duration_days: number;
+  max_uses: number;
+  used_count: number;
+  status: "active" | "disabled";
+  expires_at: string | null;
+  note: string | null;
+  created_by_admin_id: string | null;
+  created_by_email: string | null;
+  created_at: string;
+};
+
+export type RedemptionCodeList = {
+  items: RedemptionCode[];
+  total: number;
+};
+
+export type RedemptionItem = {
+  id: string;
+  code: string | null;
+  app_user_id: string;
+  user_display_name: string | null;
+  user_phone: string | null;
+  user_email: string | null;
+  plan: string;
+  duration_days: number;
+  expires_at: string;
+  source: string;
+  created_by_admin_id: string | null;
+  created_at: string;
+};
+
+export type RedemptionList = {
+  items: RedemptionItem[];
+  total: number;
+};
+
+export type MembershipGrant = {
+  app_user_id: string;
+  plan: string;
+  expires_at: string;
+  duration_days: number;
+};
+
+export type MetricRange = {
+  days: number;
+  start: string;
+  end: string;
+  timezone: string;
+};
+
+export type DailyMetric = {
+  date: string;
+  new_users: number;
+  active_users: number;
+  tasks_created: number;
+  tasks_completed: number;
+  focus_sessions: number;
+  focus_minutes: number;
+};
+
+export type RetentionBucket = {
+  eligible: number;
+  retained: number;
+  rate: number | null;
+};
+
+export type CohortRow = {
+  date: string;
+  size: number;
+  d1: number | null;
+  d7: number | null;
+  d30: number | null;
+};
+
+export type MetricsResponse = {
+  range: MetricRange;
+  totals: {
+    users_total: number;
+    users_disabled: number;
+    new_users: number;
+    dau: number;
+    wau: number;
+    mau: number;
+    tasks_created: number;
+    tasks_completed: number;
+    focus_sessions: number;
+    focus_minutes: number;
+  };
+  daily: DailyMetric[];
+  retention: {
+    d1: RetentionBucket;
+    d7: RetentionBucket;
+    d30: RetentionBucket;
+  };
+  cohorts: CohortRow[];
+};
+
+export type FunnelStep = {
+  key: string;
+  count: number;
+  rate: number | null;
+};
+
+export type FunnelResponse = {
+  range: MetricRange;
+  totals: {
+    signup: number;
+    onboarding: number;
+    first_task: number;
+    first_completion: number;
+    first_focus: number;
+    assistant_used: number;
+  };
+  steps: FunnelStep[];
+  daily: {
+    date: string;
+    signup: number;
+    onboarding: number;
+    first_task: number;
+    first_completion: number;
+  }[];
+};
+
+export type AssistantUsage = {
+  range: MetricRange;
+  totals: {
+    calls: number;
+    deepseek_calls: number;
+    heuristic_calls: number;
+    users: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    avg_duration_ms: number;
+  };
+  by_kind: { kind: string; calls: number; deepseek: number; heuristic: number }[];
+  daily: { date: string; calls: number; deepseek: number; heuristic: number }[];
+  top_users: {
+    app_user_id: string;
+    display_name: string | null;
+    calls: number;
+    last_call_at: string;
+  }[];
+  daily_limit: number;
+};
+
+export type SearchStatus = {
+  meilisearch: {
+    enabled?: boolean;
+    tasks_index?: string;
+    projects_index?: string;
+    ok?: boolean;
+    task_documents?: number;
+    project_documents?: number;
+    error?: string;
+  };
+  queue: {
+    ok?: boolean;
+    queue?: string;
+    messages?: number;
+    consumers?: number;
+    dead_letters?: number;
+    error?: string;
+  };
+};
+
+export type ReindexResult = {
+  mode: "queue" | "sync";
+  queued: boolean;
+  tasks: number | null;
+  projects: number | null;
+  queue: SearchStatus["queue"];
+};
+
+export type AppUserProfileSummary = {
+  age: number;
+  gender: string;
+  focus_areas: string[];
+  work_start: string;
+  work_end: string;
+  energy_peak: string;
+  timezone: string;
+  notifications_opt_in: boolean;
+  task_reminders_enabled: boolean;
+  habit_reminders_enabled: boolean;
+  project_activity_enabled: boolean;
+  mentions_enabled: boolean;
+  comments_enabled: boolean;
+  assigned_to_me_enabled: boolean;
+  quiet_hours_enabled: boolean;
+  quiet_hours_start: string;
+  quiet_hours_end: string;
+  morning_brief_enabled: boolean;
+  morning_brief_time: string;
+  evening_review_enabled: boolean;
+  evening_review_time: string;
+  onboarding_completed_at: string | null;
+};
+
+export type AppUserStats = {
+  tasks_total: number;
+  tasks_open: number;
+  tasks_completed: number;
+  projects_owned: number;
+  projects_shared: number;
+  habits_active: number;
+  habit_checkins_30d: number;
+  focus_sessions_30d: number;
+  focus_minutes_30d: number;
+  notifications_unread: number;
+  feedback_total: number;
+  assistant_calls_30d: number;
+};
+
+export type AppUserSession = {
+  id: string;
+  device_name: string | null;
+  ip: string | null;
+  created_at: string;
+  last_seen_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+};
+
+export type AppUserFeedback = {
+  id: string;
+  category: string;
+  status: string;
+  content: string;
+  admin_note: string | null;
+  created_at: string;
+  resolved_at: string | null;
+};
+
+export type AppUserDetail = AppUser & {
+  profile: AppUserProfileSummary | null;
+  membership: {
+    plan: string;
+    active: boolean;
+    source: string;
+    expires_at: string;
+  } | null;
+  stats: AppUserStats;
+  recent_sessions: AppUserSession[];
+  recent_feedback: AppUserFeedback[];
+};
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+function apiBase(): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  const hostname = window.location.hostname;
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") {
+    return `http://${hostname}:8000`;
+  }
+  return "";
+}
+
+function csrfToken(): string {
+  if (typeof document === "undefined") {
+    return "";
+  }
+  const prefix = "anchor_admin_csrf=";
+  const item = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix));
+  if (!item) {
+    return "";
+  }
+  return decodeURIComponent(item.slice(prefix.length));
+}
+
+export async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+
+  if (method !== "GET" && method !== "HEAD") {
+    const token = csrfToken();
+    if (token) {
+      headers.set("X-CSRF-Token", token);
+    }
+  }
+
+  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  return fetch(`${apiBase()}${path}`, {
+    ...init,
+    headers,
+    credentials: "include",
+    cache: "no-store",
+  });
+}
+
+export async function readError(response: Response): Promise<string> {
+  try {
+    const data = (await response.json()) as { detail?: unknown };
+    if (typeof data.detail === "string") {
+      return data.detail;
+    }
+    if (Array.isArray(data.detail)) {
+      return data.detail
+        .map((item) => {
+          if (item && typeof item === "object" && "msg" in item) {
+            return String((item as { msg: unknown }).msg);
+          }
+          return JSON.stringify(item);
+        })
+        .join("；");
+    }
+  } catch {
+    // fall through to the status message
+  }
+  return `请求失败（HTTP ${response.status}）`;
+}
+
+export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await adminFetch(path, init);
+  if (response.status === 401) {
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/virtheart/login")) {
+      window.dispatchEvent(new Event("anchor:unauthorized"));
+    }
+    throw new ApiError(401, "登录已失效，请重新登录");
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, await readError(response));
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
