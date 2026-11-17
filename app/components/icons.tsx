@@ -20,7 +20,8 @@ export type IconName =
   | "card"
   | "chart"
   | "sparkles"
-  | "search";
+  | "search"
+  | "plus";
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "name"> & {
   name: IconName;
@@ -175,6 +176,11 @@ export function Icon({ name, size = 20, ...props }: IconProps) {
         <>
           <circle cx="11" cy="11" r="6.5" />
           <path d="m16 16 4.5 4.5" />
+        </>
+      )}
+      {name === "plus" && (
+        <>
+          <path d="M12 5v14M5 12h14" />
         </>
       )}
     </svg>

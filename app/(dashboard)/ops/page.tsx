@@ -5,10 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Icon } from "../../components/icons";
 import {
   apiJson,
+  type BackupRunResult,
   type ReindexResult,
   type SearchStatus,
+  type SystemStatus,
 } from "../../lib/api";
-import { formatNumber } from "../../lib/format";
+import { formatDateTime, formatNumber } from "../../lib/format";
 
 type Notice = { tone: "success" | "danger"; text: string };
 
@@ -18,10 +20,17 @@ export default function OpsPage() {
   const [running, setRunning] = useState<"" | "queue" | "sync">("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [lastResult, setLastResult] = useState<ReindexResult | null>(null);
+  const [system, setSystem] = useState<SystemStatus | null>(null);
+  const [backupRunning, setBackupRunning] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setStatus(await apiJson<SearchStatus>("/api/admin/search/status"));
+      const [search, health] = await Promise.all([
+        apiJson<SearchStatus>("/api/admin/search/status"),
+        apiJson<SystemStatus>("/api/admin/system/status"),
+      ]);
+      setStatus(search);
+      setSystem(health);
     } catch (cause) {
       setNotice({
         tone: "danger",
@@ -34,10 +43,14 @@ export default function OpsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    apiJson<SearchStatus>("/api/admin/search/status")
-      .then((result) => {
+    Promise.all([
+      apiJson<SearchStatus>("/api/admin/search/status"),
+      apiJson<SystemStatus>("/api/admin/system/status"),
+    ])
+      .then(([search, health]) => {
         if (!cancelled) {
-          setStatus(result);
+          setStatus(search);
+          setSystem(health);
         }
       })
       .catch((cause) => {
@@ -97,13 +110,43 @@ export default function OpsPage() {
   const meilisearch = status?.meilisearch;
   const queue = status?.queue;
 
+  async function runBackup() {
+    if (!window.confirm("立即执行 PostgreSQL 全量备份？会在备份目录生成新的 dump 文件。")) {
+      return;
+    }
+    setBackupRunning(true);
+    setNotice(null);
+    try {
+      const result = await apiJson<BackupRunResult>("/api/admin/system/backups/run", {
+        method: "POST",
+      });
+      setSystem((current) =>
+        current ? { ...current, backups: result.backups } : current,
+      );
+      setNotice({ tone: "success", text: result.message });
+    } catch (cause) {
+      setNotice({
+        tone: "danger",
+        text: cause instanceof Error ? cause.message : "备份失败",
+      });
+    } finally {
+      setBackupRunning(false);
+    }
+  }
+
+  function formatBytes(value: number): string {
+    if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
+    if (value >= 1024) return `${(value / 1024).toFixed(0)} KB`;
+    return `${value} B`;
+  }
+
   return (
     <>
       <div className="vh-page-header">
         <div className="vh-page-heading">
-          <h1 className="vh-page-title">搜索与队列</h1>
+          <h1 className="vh-page-title">搜索与运维</h1>
           <p className="vh-page-subtitle">
-            Meilisearch 索引、RabbitMQ 任务队列状态与全量重建入口。
+            依赖健康、任务队列、PostgreSQL 备份与搜索索引重建。
           </p>
         </div>
         <div className="vh-actions">
@@ -223,6 +266,167 @@ export default function OpsPage() {
               ) : null}
             </section>
           </div>
+
+          {system ? (
+            <section className="vh-card" style={{ marginTop: 16 }}>
+              <div className="vh-card-header">
+                <div>
+                  <h2 className="vh-card-title">指标告警</h2>
+                  <p className="vh-card-desc">
+                    后台每两分钟巡检依赖、队列、备份与推送失败情况。
+                  </p>
+                </div>
+                <span
+                  className={`vh-pill ${
+                    system.alerts.active.length === 0 ? "is-success" : "is-danger"
+                  }`}
+                >
+                  {system.alerts.active.length === 0
+                    ? "无活动告警"
+                    : `${system.alerts.active.length} 条活动告警`}
+                </span>
+              </div>
+              {system.alerts.active.length === 0 ? (
+                <div className="vh-empty">当前没有需要处理的告警</div>
+              ) : (
+                <div className="vh-stack">
+                  {system.alerts.active.map((alert) => (
+                    <div
+                      key={alert.id}
+                      className={`vh-alert ${alert.severity === "critical" ? "is-danger" : ""}`}
+                    >
+                      <span className="vh-alert-icon">
+                        <Icon name="alert" size={16} />
+                      </span>
+                      <span>
+                        <strong>{alert.title}</strong>
+                        <span className="vh-muted"> · {alert.detail}</span>
+                        {alert.first_seen ? (
+                          <span className="vh-muted">
+                            {" "}
+                            · 始于 {formatDateTime(alert.first_seen)}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {system.alerts.history.length > 0 ? (
+                <div style={{ marginTop: 14 }}>
+                  <div className="vh-label">最近恢复</div>
+                  <div className="vh-stack">
+                    {system.alerts.history.slice(0, 5).map((alert) => (
+                      <div className="vh-spread" key={`${alert.id}-${alert.resolved_at}`}>
+                        <span className="vh-secondary">{alert.title}</span>
+                        <span className="vh-muted">
+                          {formatDateTime(alert.resolved_at)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {system ? (
+            <section className="vh-card" style={{ marginTop: 16 }}>
+              <div className="vh-card-header">
+                <div>
+                  <h2 className="vh-card-title">服务健康</h2>
+                  <p className="vh-card-desc">关键依赖的实时探测结果与延迟。</p>
+                </div>
+                <span
+                  className={`vh-pill ${system.status === "ok" ? "is-success" : "is-danger"}`}
+                >
+                  <span
+                    className={`vh-status-dot ${system.status === "ok" ? "" : "is-off"}`}
+                  />
+                  {system.status === "ok" ? "全部正常" : "存在异常"}
+                </span>
+              </div>
+              <div className="vh-form-grid">
+                {Object.entries(system.checks).map(([name, check]) => (
+                  <div className="vh-field" key={name}>
+                    <span className="vh-label">{name}</span>
+                    <div className="vh-kv-value">
+                      <span className={`vh-pill ${check.ok ? "is-success" : "is-danger"}`}>
+                        {check.ok ? "正常" : "异常"}
+                      </span>
+                      {check.ok && check.latency_ms !== undefined ? (
+                        <span className="vh-muted" style={{ marginLeft: 8 }}>
+                          {check.latency_ms} ms
+                        </span>
+                      ) : null}
+                    </div>
+                    {check.error ? (
+                      <span className="vh-hint is-danger">{check.error}</span>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {system ? (
+            <section className="vh-card" style={{ marginTop: 16 }}>
+              <div className="vh-card-header">
+                <div>
+                  <h2 className="vh-card-title">数据库备份</h2>
+                  <p className="vh-card-desc">
+                    每日自动备份保留 14 天；也可在发布前手动执行一次。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="vh-btn vh-btn-primary vh-btn-sm"
+                  onClick={() => void runBackup()}
+                  disabled={backupRunning || !system.backups.available}
+                >
+                  {backupRunning ? (
+                    <>
+                      <span className="vh-spinner is-light" />
+                      备份中
+                    </>
+                  ) : (
+                    "立即备份"
+                  )}
+                </button>
+              </div>
+              {!system.backups.available ? (
+                <div className="vh-alert is-danger">
+                  <span className="vh-alert-icon">
+                    <Icon name="alert" size={16} />
+                  </span>
+                  备份目录不可用：{system.backups.directory}
+                </div>
+              ) : system.backups.items.length === 0 ? (
+                <div className="vh-empty">还没有备份文件</div>
+              ) : (
+                <div className="vh-table-wrap">
+                  <table className="vh-table">
+                    <thead>
+                      <tr>
+                        <th>文件</th>
+                        <th>大小</th>
+                        <th>生成时间</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {system.backups.items.map((item) => (
+                        <tr key={item.name}>
+                          <td className="vh-mono">{item.name}</td>
+                          <td className="is-secondary">{formatBytes(item.size_bytes)}</td>
+                          <td className="is-secondary">{formatDateTime(item.created_at)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          ) : null}
 
           <section className="vh-card" style={{ marginTop: 16 }}>
             <div className="vh-card-header">

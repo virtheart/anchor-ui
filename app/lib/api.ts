@@ -620,3 +620,70 @@ export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<
   }
   return (await response.json()) as T;
 }
+
+export type AdminAccount = {
+  id: string;
+  email: string;
+  display_name: string;
+  role: "superadmin" | "admin" | "support" | "analyst";
+  status: "active" | "disabled";
+  last_login_at: string | null;
+  created_at: string;
+};
+
+export type AdminAccountList = {
+  items: AdminAccount[];
+};
+
+export type BackupItem = {
+  name: string;
+  size_bytes: number;
+  created_at: string;
+};
+
+export type BackupList = {
+  available: boolean;
+  directory: string;
+  items: BackupItem[];
+};
+
+export type SystemQueueStatus = {
+  ok?: boolean;
+  queue?: string;
+  messages?: number;
+  consumers?: number;
+  dead_letters?: number;
+  error?: string;
+};
+
+export type OpsAlert = {
+  id: string;
+  severity: "critical" | "warning";
+  title: string;
+  detail: string;
+  first_seen?: string | null;
+  last_seen?: string | null;
+  resolved_at?: string | null;
+};
+
+export type AlertSnapshot = {
+  active: OpsAlert[];
+  history: OpsAlert[];
+};
+
+export type SystemStatus = {
+  status: "ok" | "degraded";
+  checks: Record<
+    string,
+    { ok?: boolean; latency_ms?: number; error?: string }
+  >;
+  queue: SystemQueueStatus;
+  backups: BackupList;
+  alerts: AlertSnapshot;
+};
+
+export type BackupRunResult = {
+  ok: boolean;
+  message: string;
+  backups: BackupList;
+};

@@ -45,7 +45,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "系统",
-    items: [{ href: "/ops", label: "搜索与队列", icon: "server" }],
+    items: [{ href: "/ops", label: "搜索与运维", icon: "server" }],
   },
 ];
 
