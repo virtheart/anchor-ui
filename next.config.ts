@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  allowedDevOrigins: ["todo.virtheart.com"],
+  allowedDevOrigins: ["hostbox.virtheart.com"],
   async headers() {
     return [
       {
