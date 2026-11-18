@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "8B2KFNZMZG.com.virtheart.anchor.anchorApp",
+        "paths": ["/app", "/app/*"]
+      }
+    ]
+  }
+}

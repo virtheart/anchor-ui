@@ -1,35 +1,16 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 
-import "./admin.css";
-
-const misans = localFont({
-  src: [
-    { path: "./fonts/MiSans-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/MiSans-Medium.ttf", weight: "500", style: "normal" },
-    { path: "./fonts/MiSans-Semibold.ttf", weight: "600", style: "normal" },
-  ],
-  variable: "--font-misans",
-  display: "swap",
-  preload: false,
-});
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Anchor 管理后台",
-    template: "%s · Anchor 管理后台",
-  },
-  description: "Anchor 待办应用内部管理后台",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: "Anchor · 待办与提醒",
+  description: "Anchor 待办是个人待办与日程管理应用，支持 iPhone 与 Android；Anchor 桌面版提供 Mac 与 Windows 的悬浮提醒与任务计时。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" className={misans.variable}>
-      <body className="vh-root">{children}</body>
+    <html lang="zh-CN" className="h-full">
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

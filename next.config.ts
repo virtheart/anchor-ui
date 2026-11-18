@@ -1,8 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  basePath: "/virtheart",
   allowedDevOrigins: ["todo.virtheart.com"],
+  async headers() {
+    return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
     // Admin routes mount after a client auth check, so instant validation is opt-in per route.

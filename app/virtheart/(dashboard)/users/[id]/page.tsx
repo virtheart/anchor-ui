@@ -1,0 +1,418 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+
+import { Icon } from "../../../components/icons";
+import { apiJson, type AppUser, type AppUserDetail } from "../../../lib/api";
+import {
+  feedbackCategoryLabel,
+  feedbackStatusLabel,
+  formatDateTime,
+  initialOf,
+  membershipSourceLabel,
+  planLabel,
+} from "../../../lib/format";
+
+type Notice = { tone: "success" | "danger"; text: string };
+
+export default function AppUserDetailPage() {
+  const params = useParams<{ id: string }>();
+  const userId = params.id;
+  const [user, setUser] = useState<AppUserDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [updating, setUpdating] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setUser(await apiJson<AppUserDetail>(`/api/admin/app-users/${userId}`));
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "加载用户详情失败");
+    } finally {
+      setLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiJson<AppUserDetail>(`/api/admin/app-users/${userId}`)
+      .then((result) => {
+        if (!cancelled) {
+          setUser(result);
+          setError("");
+        }
+      })
+      .catch((cause) => {
+        if (!cancelled) {
+          setError(cause instanceof Error ? cause.message : "加载用户详情失败");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  async function toggleStatus() {
+    if (!user) {
+      return;
+    }
+    const nextStatus = user.status === "active" ? "disabled" : "active";
+    setUpdating(true);
+    setNotice(null);
+    try {
+      const updated = await apiJson<AppUser>(`/api/admin/app-users/${user.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setUser((current) => (current ? { ...current, ...updated } : current));
+      setNotice({
+        tone: "success",
+        text: nextStatus === "disabled" ? "账号已停用，登录会话已撤销" : "账号已恢复",
+      });
+    } catch (cause) {
+      setNotice({
+        tone: "danger",
+        text: cause instanceof Error ? cause.message : "更新账号状态失败",
+      });
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  if (loading && !user) {
+    return (
+      <div className="vh-card">
+        <div className="vh-loading">
+          <span className="vh-spinner" />
+          正在加载用户详情…
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="vh-card">
+        <div className="vh-alert is-danger">
+          <span className="vh-alert-icon">
+            <Icon name="alert" size={16} />
+          </span>
+          {error || "用户不存在"}
+        </div>
+        <div style={{ marginTop: 16 }}>
+          <Link className="vh-btn vh-btn-secondary" href="/virtheart/users">
+            返回用户列表
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const stats = user.stats;
+  const profile = user.profile;
+
+  return (
+    <>
+      <div className="vh-page-header">
+        <div className="vh-page-heading">
+          <div className="vh-inline">
+            <Link className="vh-link" href="/virtheart/users">
+              <Icon name="arrow" size={14} style={{ transform: "rotate(180deg)" }} />
+              返回
+            </Link>
+            <span className={`vh-pill ${user.status === "active" ? "is-success" : "is-danger"}`}>
+              <span className={`vh-status-dot ${user.status === "active" ? "" : "is-off"}`} />
+              {user.status === "active" ? "正常" : "已停用"}
+            </span>
+          </div>
+          <h1 className="vh-page-title">{user.display_name}</h1>
+          <p className="vh-page-subtitle vh-mono">
+            {user.phone ?? user.email ?? user.id}
+          </p>
+        </div>
+        <div className="vh-actions">
+          <button
+            type="button"
+            className={`vh-btn ${user.status === "active" ? "vh-btn-danger" : "vh-btn-secondary"}`}
+            onClick={() => void toggleStatus()}
+            disabled={updating}
+          >
+            {updating ? "处理中" : user.status === "active" ? "停用账号" : "恢复账号"}
+          </button>
+          <button
+            type="button"
+            className="vh-btn vh-btn-secondary"
+            onClick={() => {
+              setLoading(true);
+              void load();
+            }}
+            disabled={loading}
+          >
+            <Icon name="refresh" size={15} />
+            刷新
+          </button>
+        </div>
+      </div>
+
+      {notice ? (
+        <div className={`vh-alert ${notice.tone === "danger" ? "is-danger" : "is-success"} is-page`}>
+          <span className="vh-alert-icon">
+            <Icon name={notice.tone === "danger" ? "alert" : "check"} size={16} />
+          </span>
+          {notice.text}
+        </div>
+      ) : null}
+
+      <div className="vh-stats">
+        <div className="vh-stat">
+          <div className="vh-stat-head">
+            <span className="vh-stat-icon">
+              <Icon name="audit" size={18} />
+            </span>
+            <span className="vh-stat-label">已完成任务</span>
+          </div>
+          <div className="vh-stat-value">{stats.tasks_completed}</div>
+          <div className="vh-stat-foot">
+            共 {stats.tasks_total} · 未完成 {stats.tasks_open}
+          </div>
+        </div>
+        <div className="vh-stat">
+          <div className="vh-stat-head">
+            <span className="vh-stat-icon">
+              <Icon name="users" size={18} />
+            </span>
+            <span className="vh-stat-label">项目</span>
+          </div>
+          <div className="vh-stat-value">{stats.projects_owned}</div>
+          <div className="vh-stat-foot">参与共享 {stats.projects_shared}</div>
+        </div>
+        <div className="vh-stat">
+          <div className="vh-stat-head">
+            <span className="vh-stat-icon">
+              <Icon name="sparkles" size={18} />
+            </span>
+            <span className="vh-stat-label">专注分钟（30 天）</span>
+          </div>
+          <div className="vh-stat-value">{stats.focus_minutes_30d}</div>
+          <div className="vh-stat-foot">{stats.focus_sessions_30d} 次专注</div>
+        </div>
+        <div className="vh-stat">
+          <div className="vh-stat-head">
+            <span className="vh-stat-icon">
+              <Icon name="chat" size={18} />
+            </span>
+            <span className="vh-stat-label">助手（30 天）</span>
+          </div>
+          <div className="vh-stat-value">{stats.assistant_calls_30d}</div>
+          <div className="vh-stat-foot">近 30 天调用</div>
+        </div>
+      </div>
+
+      <div className="vh-grid-2">
+        <section className="vh-card">
+          <div className="vh-card-header">
+            <div>
+              <h2 className="vh-card-title">账号信息</h2>
+              <p className="vh-card-desc">注册、登录与会员状态。</p>
+            </div>
+            <span className="vh-avatar is-lg">
+              {initialOf(user.display_name, user.id)}
+            </span>
+          </div>
+          <div className="vh-kv">
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">用户 ID</span>
+              <span className="vh-kv-value vh-mono">{user.id}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">手机号</span>
+              <span className="vh-kv-value vh-mono">{user.phone ?? "—"}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">邮箱</span>
+              <span className="vh-kv-value vh-mono">{user.email ?? "—"}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">注册时间</span>
+              <span className="vh-kv-value">{formatDateTime(user.created_at)}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">最近登录</span>
+              <span className="vh-kv-value">{formatDateTime(user.last_login_at)}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">在线设备</span>
+              <span className="vh-kv-value">{user.active_sessions}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">未读通知</span>
+              <span className="vh-kv-value">{stats.notifications_unread}</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">活跃习惯</span>
+              <span className="vh-kv-value">
+                共 {stats.habits_active} 个 · 30 天打卡 {stats.habit_checkins_30d} 次
+              </span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">会员</span>
+              <span className="vh-kv-value">
+                {user.membership
+                  ? `${planLabel(user.membership.plan)} · ${membershipSourceLabel(
+                      user.membership.source,
+                    )} · 有效至 ${formatDateTime(user.membership.expires_at)}`
+                  : "无"}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="vh-card">
+          <div className="vh-card-header">
+            <div>
+              <h2 className="vh-card-title">引导档案</h2>
+              <p className="vh-card-desc">用户完成引导时采集的偏好。</p>
+            </div>
+          </div>
+          {!profile ? (
+            <div className="vh-empty">尚未完成引导</div>
+          ) : (
+            <div className="vh-kv">
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">年龄 / 性别</span>
+                <span className="vh-kv-value">
+                  {profile.age} · {profile.gender}
+                </span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">关注领域</span>
+                <span className="vh-kv-value">
+                  {profile.focus_areas.length > 0 ? profile.focus_areas.join("、") : "—"}
+                </span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">工作时段</span>
+                <span className="vh-kv-value">
+                  {profile.work_start} – {profile.work_end} · 精力峰值 {profile.energy_peak}
+                </span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">时区</span>
+                <span className="vh-kv-value vh-mono">{profile.timezone}</span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">通知总开关</span>
+                <span className="vh-kv-value">
+                  {profile.notifications_opt_in ? "已开启" : "已关闭"} · 免打扰{" "}
+                  {profile.quiet_hours_enabled
+                    ? `${profile.quiet_hours_start} – ${profile.quiet_hours_end}`
+                    : "未开启"}
+                </span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">早报 / 晚间回顾</span>
+                <span className="vh-kv-value">
+                  {profile.morning_brief_enabled ? profile.morning_brief_time : "关闭"} /{" "}
+                  {profile.evening_review_enabled ? profile.evening_review_time : "关闭"}
+                </span>
+              </div>
+              <div className="vh-kv-row">
+                <span className="vh-kv-label">引导完成</span>
+                <span className="vh-kv-value">
+                  {formatDateTime(profile.onboarding_completed_at)}
+                </span>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <div className="vh-grid-2" style={{ marginTop: 16 }}>
+        <section className="vh-card">
+          <div className="vh-card-header">
+            <div>
+              <h2 className="vh-card-title">最近登录设备</h2>
+              <p className="vh-card-desc">按设备去重的最近 5 个活跃会话。</p>
+            </div>
+          </div>
+          {user.recent_sessions.length === 0 ? (
+            <div className="vh-empty">暂无会话</div>
+          ) : (
+            <div className="vh-table-wrap">
+              <table className="vh-table">
+                <thead>
+                  <tr>
+                    <th>设备</th>
+                    <th>IP</th>
+                    <th>最近活跃</th>
+                    <th>到期</th>
+                    <th className="vh-hide-sm">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {user.recent_sessions.map((session) => (
+                    <tr key={session.id}>
+                      <td>{session.device_name ?? "未知设备"}</td>
+                      <td className="vh-mono">{session.ip ?? "—"}</td>
+                      <td className="is-secondary is-nowrap">
+                        {formatDateTime(session.last_seen_at)}
+                      </td>
+                      <td className="is-tertiary is-nowrap">{formatDateTime(session.expires_at)}</td>
+                      <td className="vh-hide-sm">
+                        <span className={`vh-pill ${session.revoked_at ? "" : "is-success"}`}>
+                          {session.revoked_at ? "已撤销" : "有效"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="vh-card">
+          <div className="vh-card-header">
+            <div>
+              <h2 className="vh-card-title">最近反馈</h2>
+              <p className="vh-card-desc">共 {stats.feedback_total} 条，最近 5 条。</p>
+            </div>
+            <Link className="vh-link" href="/virtheart/feedback">
+              去处理
+              <Icon name="arrow" size={14} />
+            </Link>
+          </div>
+          {user.recent_feedback.length === 0 ? (
+            <div className="vh-empty">暂无反馈</div>
+          ) : (
+            <div className="vh-stack">
+              {user.recent_feedback.map((item) => (
+                <div key={item.id} className="vh-feedback-content">
+                  <div className="vh-spread">
+                    <span className="vh-role-note">
+                      {feedbackCategoryLabel(item.category)} · {formatDateTime(item.created_at)}
+                    </span>
+                    <span className="vh-pill">{feedbackStatusLabel(item.status)}</span>
+                  </div>
+                  <div>{item.content}</div>
+                  {item.admin_note ? (
+                    <div className="vh-role-note">处理备注：{item.admin_note}</div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
