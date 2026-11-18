@@ -21,6 +21,7 @@ export type EmailSettings = {
   from_address: string;
   reply_to: string | null;
   timeout_seconds: number;
+  feedback_recipient: string | null;
   password_set: boolean;
   updated_at: string | null;
 };
@@ -36,6 +37,7 @@ export type EmailSettingsPayload = {
   from_address: string;
   reply_to: string | null;
   timeout_seconds: number;
+  feedback_recipient: string | null;
   clear_password?: boolean;
 };
 
@@ -44,6 +46,92 @@ export type EmailTestResult = {
   message: string;
   outbox_id: string;
   to: string;
+};
+
+export type StorageSettings = {
+  enabled: boolean;
+  endpoint: string;
+  bucket: string;
+  region: string;
+  access_key: string;
+  force_path_style: boolean;
+  key_prefix: string;
+  signed_url_ttl_seconds: number;
+  upload_max_mb: number;
+  avatar_max_mb: number;
+  secret_set: boolean;
+  secret_source: "database" | "environment" | "none";
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type StorageSettingsPayload = {
+  enabled: boolean;
+  endpoint: string;
+  bucket: string;
+  region: string;
+  access_key: string;
+  secret_key?: string;
+  force_path_style: boolean;
+  key_prefix: string;
+  signed_url_ttl_seconds: number;
+  upload_max_mb: number;
+  avatar_max_mb: number;
+};
+
+export type StorageTestResult = {
+  status: "ok";
+  message: string;
+  bucket: string;
+  signed_url_ttl_seconds: number;
+  bucket_private: boolean | null;
+  latency_ms: number;
+};
+
+export type AssistantSettings = {
+  enabled: boolean;
+  base_url: string;
+  model: string;
+  timeout_seconds: number;
+  free_daily_limit: number;
+  pro_daily_limit: number;
+  api_key_set: boolean;
+  api_key_source: "database" | "environment" | "none";
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type AssistantSettingsPayload = {
+  enabled: boolean;
+  base_url: string;
+  model: string;
+  timeout_seconds: number;
+  free_daily_limit: number;
+  pro_daily_limit: number;
+  api_key?: string;
+};
+
+export type AssistantTestResult = {
+  status: "ok";
+  message: string;
+  model: string;
+  model_count: number;
+  latency_ms: number;
+};
+
+export type AssistantModelOption = {
+  id: string;
+  name: string;
+};
+
+export type AssistantModelList = {
+  models: AssistantModelOption[];
+  latency_ms: number;
+};
+
+export type AssistantModelsPayload = {
+  base_url?: string;
+  api_key?: string;
 };
 
 export type SmsSettings = {

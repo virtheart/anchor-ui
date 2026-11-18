@@ -39,6 +39,8 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/settings/login", label: "登录与第三方", icon: "key" },
       { href: "/settings/email", label: "邮件设置", icon: "mail" },
       { href: "/settings/sms", label: "短信设置", icon: "phone" },
+      { href: "/settings/storage", label: "对象存储", icon: "server" },
+      { href: "/settings/assistant", label: "AI 助手", icon: "sparkles" },
       { href: "/admins", label: "管理员", icon: "shield" },
       { href: "/audit", label: "审计日志", icon: "audit" },
     ],

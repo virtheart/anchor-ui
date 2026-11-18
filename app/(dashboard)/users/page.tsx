@@ -272,7 +272,7 @@ export default function UsersPage() {
                       <div className="vh-actions">
                         <Link
                           className="vh-btn vh-btn-secondary vh-btn-sm"
-                          href={`/virtheart/users/${user.id}`}
+                          href={`/users/${user.id}`}
                         >
                           详情
                         </Link>

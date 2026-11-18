@@ -341,7 +341,7 @@ export default function AppUserDetailPage() {
           <div className="vh-card-header">
             <div>
               <h2 className="vh-card-title">最近登录设备</h2>
-              <p className="vh-card-desc">最近 10 个会话。</p>
+              <p className="vh-card-desc">按设备去重的最近 5 个活跃会话。</p>
             </div>
           </div>
           {user.recent_sessions.length === 0 ? (

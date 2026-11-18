@@ -24,6 +24,7 @@ type FormState = {
   from_address: string;
   reply_to: string;
   timeout_seconds: string;
+  feedback_recipient: string;
 };
 
 type Notice = {
@@ -48,6 +49,7 @@ function toForm(settings: EmailSettings): FormState {
     from_address: settings.from_address,
     reply_to: settings.reply_to ?? "",
     timeout_seconds: String(settings.timeout_seconds),
+    feedback_recipient: settings.feedback_recipient ?? "",
   };
 }
 
@@ -174,6 +176,7 @@ export default function EmailSettingsPage() {
       from_address: form.from_address.trim(),
       reply_to: form.reply_to.trim() || null,
       timeout_seconds: timeout,
+      feedback_recipient: form.feedback_recipient.trim() || null,
       clear_password: clearPassword || undefined,
       password: !clearPassword && password ? password : undefined,
     };
@@ -455,6 +458,22 @@ export default function EmailSettingsPage() {
               </div>
 
               <div className="vh-field">
+                <label className="vh-label" htmlFor="smtp-feedback-recipient">
+                  意见反馈接收邮箱
+                </label>
+                <input
+                  id="smtp-feedback-recipient"
+                  className="vh-input"
+                  type="email"
+                  value={form.feedback_recipient}
+                  onChange={(event) => patch("feedback_recipient", event.target.value)}
+                  placeholder="chenchun@virtheart.com"
+                  disabled={saving}
+                />
+                <span className="vh-hint">收到 App 意见反馈时发送通知，留空则不发送。</span>
+              </div>
+
+              <div className="vh-field">
                 <label className="vh-label" htmlFor="smtp-timeout">
                   超时时间（秒）
                 </label>
@@ -540,6 +559,12 @@ export default function EmailSettingsPage() {
                 <div className="vh-kv-row">
                   <span className="vh-kv-label">发件人</span>
                   <span className="vh-kv-value">{settings?.from_address ?? "—"}</span>
+                </div>
+                <div className="vh-kv-row">
+                  <span className="vh-kv-label">反馈通知</span>
+                  <span className="vh-kv-value">
+                    {settings?.feedback_recipient ?? "未设置"}
+                  </span>
                 </div>
                 <div className="vh-kv-row">
                   <span className="vh-kv-label">最近更新</span>
