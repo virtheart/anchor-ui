@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "8B2KFNZMZG.com.virtheart.anchor.anchorApp",
+        "appID": "8B2KFNZMZG.com.virtheart.hostbox",
         "paths": ["/app", "/app/*"]
       }
     ]
