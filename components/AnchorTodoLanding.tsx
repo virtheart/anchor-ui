@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Shell } from "@/components/SiteChrome";
 import { PhoneFrame } from "@/components/PhoneFrame";
 
-const invite = "mailto:vhsys@virtheart.com?subject=Anchor%20%E5%BE%85%E5%8A%9E%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
+const invite = "mailto:vhsys@virtheart.com?subject=HostBox%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
 
 const features = [
   ["任务与收件箱", "想到就记，稍后整理。优先级、截止时间与重复任务，都在同一个清单里。"],
@@ -29,7 +29,7 @@ export function AnchorTodoLanding() {
         <p className="mx-auto mt-8 max-w-xl text-lg leading-[1.55] text-[#6e6e73] sm:text-2xl">任务、日历、专注与习惯，收在同一个地方。还有一位只在你确认后才动手的 AI 助手。</p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
           <a href={invite} className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[17px] text-white transition hover:bg-[#0077ed]">申请内测</a>
-          <Link href="/desktop" className="text-[17px] text-[#0066cc] hover:underline">桌面版 Anchor ›</Link>
+          <Link href="/desktop" className="text-[17px] text-[#0066cc] hover:underline">桌面版 HostBox ›</Link>
         </div>
         <p className="mt-5 text-[13px] text-[#86868b]">尚未上架任何应用市场，当前通过邮件邀请体验。</p>
       </section>
@@ -106,7 +106,7 @@ export function AnchorTodoLanding() {
         <div className="rounded-[28px] bg-[#f5f5f7] px-6 py-20 text-center">
           <Image src="/app/icon.png" width={56} height={56} alt="" className="mx-auto rounded-[14px]" />
           <h2 className="mt-6 text-[32px] font-semibold tracking-[-0.02em] sm:text-[44px]">正在内测</h2>
-          <p className="mx-auto mt-4 max-w-lg text-[17px] leading-[1.6] text-[#6e6e73]">Anchor 待办尚未上架任何应用市场。想先体验，发一封邮件告诉我们你的设备型号，我们会把内测版本发给你。</p>
+          <p className="mx-auto mt-4 max-w-lg text-[17px] leading-[1.6] text-[#6e6e73]">HostBox 尚未上架任何应用市场。想先体验，发一封邮件告诉我们你的设备型号，我们会把内测版本发给你。</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
             <a href={invite} className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[17px] text-white transition hover:bg-[#0077ed]">申请内测</a>
             <Link href="/privacy" className="text-[17px] text-[#0066cc] hover:underline">隐私政策 ›</Link>

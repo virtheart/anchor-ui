@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead, Shell } from "@/components/SiteChrome";
 
-export const metadata: Metadata = { title: "功能 · Anchor" };
+export const metadata: Metadata = { title: "功能 · HostBox" };
 
 const groups = [
   { n: "01", title: "创建与计时", items: ["点击桌面 + 按钮即可新建，拖拽拉伸设置时长", "提醒与任务一键切换，任务可播放专注音效", "暂停、继续、稍后提醒，剩余时间精准保留", "全局快捷键，随时唤起小组件"] },
@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <Shell>
       <div className="mx-auto max-w-[1080px] px-6">
-        <PageHead eyebrow="功能" title="简单，且可靠。" lead="Anchor 把「提醒」和「任务」做得足够简单，也足够可靠。" />
+        <PageHead eyebrow="功能" title="简单，且可靠。" lead="HostBox 把「提醒」和「任务」做得足够简单，也足够可靠。" />
         {groups.map((g) => (
           <section key={g.title} className="grid gap-6 border-b border-[#d2d2d7] py-14 sm:grid-cols-[1fr_2fr] sm:gap-12">
             <div><div className="text-xs font-semibold tracking-[0.16em] text-[#86868b]">{g.n}</div><h2 className="mt-3 text-[28px] font-semibold tracking-[-0.02em]">{g.title}</h2></div>

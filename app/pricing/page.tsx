@@ -36,7 +36,7 @@ const PLANS: Plan[] = [
 ];
 
 const yearlySave = Math.round((1 - 1990 / (490 * 12)) * 100);
-const invite = "mailto:vhsys@virtheart.com?subject=Anchor%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
+const invite = "mailto:vhsys@virtheart.com?subject=HostBox%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
 
 export default function PricingPage() {
   return (
@@ -60,7 +60,7 @@ export default function PricingPage() {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" strokeLinejoin="round" />
             </svg>
-            Anchor PRO
+            HostBox PRO
           </span>
           <h1 className="mt-5 text-[36px] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[50px]">
             选一个方案，

@@ -4,8 +4,8 @@ import { PageHead, Shell } from "@/components/SiteChrome";
 import { DEFAULT_PRIVACY } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "隐私政策 · Anchor",
-  description: "Anchor 如何收集、使用、存储与保护你的个人信息，以及你享有的权利。",
+  title: "隐私政策 · HostBox",
+  description: "HostBox 如何收集、使用、存储与保护你的个人信息，以及你享有的权利。",
 };
 
 export default function Page() {

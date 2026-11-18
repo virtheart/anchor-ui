@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode, SVGProps } from "react";
 
 /**
- * Anchor 统一图标集。
+ * HostBox 统一图标集。
  * 全部为 24×24 线性图标，统一 1.75 描边、圆角端点，颜色继承 currentColor。
  * 禁止在界面里直接使用 emoji / 特殊字符当图标，避免各平台渲染不一致。
  */
@@ -100,7 +100,7 @@ export function Icon({ name, size = 18, strokeWidth = 1.75, className = "", ...r
  * 品牌标记：使用与 macOS / Windows 客户端一致的应用图标（来自 AnchorApple 的 AppIcon）。
  * 图形本身自带圆角与渐变，直接等比显示，不要再叠加背景或圆角。
  */
-export function BrandMark({ size = 34, className = "", alt = "Anchor" }: { size?: number; className?: string; alt?: string }) {
+export function BrandMark({ size = 34, className = "", alt = "HostBox" }: { size?: number; className?: string; alt?: string }) {
   return (
     <Image
       src="/brand/brand-logo.png"

@@ -433,7 +433,7 @@ export default function PushPage() {
                 background: "var(--vh-surface)",
               }}
             >
-              <span className="vh-pill is-accent">Anchor 待办</span>
+              <span className="vh-pill is-accent">HostBox</span>
               <div style={{ marginTop: 10, fontWeight: 600, fontSize: 15 }}>
                 {title.trim() || "通知标题"}
               </div>

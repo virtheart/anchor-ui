@@ -4,8 +4,8 @@ import { Shell } from "@/components/SiteChrome";
 import HeroVideo from "@/components/HeroVideo";
 
 export const metadata: Metadata = {
-  title: "Anchor 桌面版 · 悬浮提醒与任务计时器",
-  description: "Anchor 桌面版是一款悬浮的提醒与任务计时器。一个账号，Mac 与 Windows 实时同步所有提醒、任务与历史记录。",
+  title: "HostBox 桌面版 · 悬浮提醒与任务计时器",
+  description: "HostBox 桌面版是一款悬浮的提醒与任务计时器。一个账号，Mac 与 Windows 实时同步所有提醒、任务与历史记录。",
 };
 
 const features = [
@@ -34,12 +34,12 @@ export default function DesktopHome() {
       <section className="mx-auto max-w-[1080px] px-6 pb-14 pt-20 text-center sm:pt-28">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">macOS · Windows</p>
         <h1 className="mx-auto mt-6 max-w-4xl text-[48px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[88px]">让每个提醒，<br />稳稳落地。</h1>
-        <p className="mx-auto mt-8 max-w-xl text-xl leading-[1.5] text-[#6e6e73] sm:text-2xl">Anchor 是桌面上的提醒与任务计时器。在 Mac 添加的任务，Windows 上即刻出现。</p>
+        <p className="mx-auto mt-8 max-w-xl text-xl leading-[1.5] text-[#6e6e73] sm:text-2xl">HostBox 是桌面上的提醒与任务计时器。在 Mac 添加的任务，Windows 上即刻出现。</p>
         <div className="mt-9 flex items-center justify-center gap-7 text-xl">
           <Link href="/download" className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[17px] text-white transition hover:bg-[#0077ed]">下载</Link>
           <Link href="/features" className="text-[17px] text-[#0066cc] hover:underline">了解更多 ›</Link>
         </div>
-        <p className="mt-6 text-[15px] text-[#6e6e73]">也在手机上：<Link href="/" className="text-[#0066cc] hover:underline">Anchor 待办 ›</Link></p>
+        <p className="mt-6 text-[15px] text-[#6e6e73]">也在手机上：<Link href="/" className="text-[#0066cc] hover:underline">HostBox 待办 ›</Link></p>
       </section>
 
       <HeroVideo />
@@ -56,7 +56,7 @@ export default function DesktopHome() {
 
       <section className="mx-auto max-w-[1080px] px-6 py-28 sm:py-40">
         <p className="mx-auto max-w-3xl text-center font-serif text-[32px] leading-[1.35] tracking-[-0.01em] sm:text-[48px]">
-          提醒不该是一件需要「管理」的事。它应该像一枚锚，在你需要的时候，稳稳把注意力拉回来。
+          提醒不该是一件需要「管理」的事。想到的事会被稳稳收好，在你需要的时候，重新送到眼前。
         </p>
       </section>
 
@@ -77,7 +77,7 @@ export default function DesktopHome() {
           <h2 className="text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[56px]">一个账号，<br />所有设备。</h2>
           <div>
             <p className="text-xl leading-[1.55] text-[#6e6e73]">在任意设备登录，提醒、任务与历史通过实时连接即刻同步。新增、暂停、完成、删除，另一端马上可见。</p>
-            <div className="mt-6 flex gap-7 text-[17px]"><a href="mailto:vhsys@virtheart.com?subject=Anchor%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7" className="text-[#0066cc] hover:underline">申请内测 ›</a><Link href="/pricing" className="text-[#0066cc] hover:underline">查看定价 ›</Link><Link href="/download" className="text-[#0066cc] hover:underline">下载 ›</Link></div>
+            <div className="mt-6 flex gap-7 text-[17px]"><a href="mailto:vhsys@virtheart.com?subject=HostBox%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7" className="text-[#0066cc] hover:underline">申请内测 ›</a><Link href="/pricing" className="text-[#0066cc] hover:underline">查看定价 ›</Link><Link href="/download" className="text-[#0066cc] hover:underline">下载 ›</Link></div>
           </div>
         </div>
       </section>

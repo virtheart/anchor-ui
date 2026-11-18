@@ -3,11 +3,11 @@ import { PageHead, Shell } from "@/components/SiteChrome";
 import { Icon } from "@/components/Icons";
 
 export const metadata: Metadata = {
-  title: "联系我们 · Anchor",
-  description: "Anchor 的支持邮箱、工作时间与回复时效；可邮件申请内测。",
+  title: "联系我们 · HostBox",
+  description: "HostBox 的支持邮箱、工作时间与回复时效；可邮件申请内测。",
 };
 
-const invite = "mailto:vhsys@virtheart.com?subject=Anchor%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
+const invite = "mailto:vhsys@virtheart.com?subject=HostBox%20%E5%86%85%E6%B5%8B%E7%94%B3%E8%AF%B7";
 
 export default function ContactPage() {
   return (
@@ -46,7 +46,7 @@ export default function ContactPage() {
             <div className="mt-6 rounded-2xl border border-[#0071e3]/20 bg-[#0071e3]/[0.05] px-4 py-3.5">
               <div className="text-[13px] font-medium text-[#1d1d1f]">申请内测</div>
               <p className="mt-1 text-[13px] leading-[1.7] text-[#424245]">
-                Anchor 暂未上架应用市场。想先体验 iPhone 或 Android 版本，可写信到{" "}
+                HostBox 暂未上架应用市场。想先体验 iPhone 或 Android 版本，可写信到{" "}
                 <a className="font-medium text-[#0066cc] hover:underline" href={invite}>vhsys@virtheart.com</a>
                 ，注明设备型号即可。
               </p>

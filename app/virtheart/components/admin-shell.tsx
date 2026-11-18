@@ -210,7 +210,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Image src="/anchor-logo.png" alt="" width={34} height={34} priority />
             </div>
             <div className="vh-brand-text">
-              <span className="vh-brand-title">Anchor</span>
+              <span className="vh-brand-title">HostBox</span>
               <span className="vh-brand-sub">管理后台</span>
             </div>
           </div>
@@ -284,7 +284,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <Icon name="menu" />
               </button>
               <span className="vh-mobilebar-brand">
-                <span className="vh-mobilebar-title">Anchor</span>
+                <span className="vh-mobilebar-title">HostBox</span>
                 <span className="vh-mobilebar-sub">管理后台</span>
               </span>
             </div>

@@ -5,13 +5,13 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <BrandMark size={22} alt="" />
-      <span className="text-[19px] font-semibold tracking-[-0.02em]">Anchor</span>
+      <span className="text-[19px] font-semibold tracking-[-0.02em]">HostBox</span>
     </span>
   );
 }
 
 const nav = [
-  { href: "/", label: "Anchor 待办" },
+  { href: "/", label: "HostBox" },
   { href: "/desktop", label: "桌面版" },
   { href: "/pricing", label: "定价" },
   { href: "/download", label: "下载" },
@@ -41,8 +41,8 @@ export function SiteFooter() {
           <div className="sm:col-span-2"><Logo className="text-[#1d1d1f]" /><p className="mt-3 max-w-xs leading-5">手机上的待办应用，桌面上的提醒与任务计时器。</p></div>
           <div className="space-y-2.5">
             <div className="font-semibold text-[#1d1d1f]">产品</div>
-            <Link className="block hover:text-[#1d1d1f] hover:underline" href="/">Anchor 待办</Link>
-            <Link className="block hover:text-[#1d1d1f] hover:underline" href="/desktop">桌面版 Anchor</Link>
+            <Link className="block hover:text-[#1d1d1f] hover:underline" href="/">HostBox</Link>
+            <Link className="block hover:text-[#1d1d1f] hover:underline" href="/desktop">桌面版 HostBox</Link>
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/features">桌面版功能</Link>
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/pricing">定价与开通</Link>
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/download">下载</Link>
@@ -54,7 +54,7 @@ export function SiteFooter() {
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/privacy">隐私政策</Link>
           </div>
         </div>
-        <p className="pt-5">Copyright © Anchor. 保留所有权利。</p>
+        <p className="pt-5">Copyright © HostBox. 保留所有权利。</p>
       </div>
     </footer>
   );

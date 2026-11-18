@@ -67,7 +67,7 @@ export default function LoginPage() {
             <Image src="/anchor-logo.png" alt="" width={52} height={52} priority />
           </div>
           <div className="vh-login-brand-text">
-            <span className="vh-login-brand-title">Anchor</span>
+            <span className="vh-login-brand-title">HostBox</span>
             <span className="vh-login-brand-sub">管理后台</span>
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function LoginPage() {
         </div>
 
         <h1 className="vh-login-title">欢迎回来</h1>
-        <p className="vh-login-subtitle">登录 Anchor 管理后台，管理邮件、通知与系统配置。</p>
+        <p className="vh-login-subtitle">登录 HostBox 管理后台，管理邮件、通知与系统配置。</p>
 
         <form className="vh-login-form" onSubmit={submit}>
           <div className="vh-field">

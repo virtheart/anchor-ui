@@ -73,7 +73,7 @@ export default function OverviewPage() {
           <h1 className="vh-page-title">
             {greeting()}，{admin.display_name}
           </h1>
-          <p className="vh-page-subtitle">这是 Anchor 后台今天的运行概况。</p>
+          <p className="vh-page-subtitle">这是 HostBox 后台今天的运行概况。</p>
         </div>
         <div className="vh-actions">
           <button

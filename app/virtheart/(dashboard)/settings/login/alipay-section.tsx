@@ -362,7 +362,7 @@ export function AlipaySection({
             </div>
             <div className="vh-kv-row">
               <span className="vh-kv-label">5. 结果</span>
-              <span className="vh-kv-value">换取支付宝 open_id / user_id，签发 Anchor 访问令牌</span>
+              <span className="vh-kv-value">换取支付宝 open_id / user_id，签发 HostBox 访问令牌</span>
             </div>
           </div>
         </section>

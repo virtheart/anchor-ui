@@ -268,7 +268,7 @@ export function DouyinSection({
             </div>
             <div className="vh-kv-row">
               <span className="vh-kv-label">4. 结果</span>
-              <span className="vh-kv-value">换取抖音 open_id，签发 Anchor 令牌或待绑定票据</span>
+              <span className="vh-kv-value">换取抖音 open_id，签发 HostBox 令牌或待绑定票据</span>
             </div>
           </div>
         </section>

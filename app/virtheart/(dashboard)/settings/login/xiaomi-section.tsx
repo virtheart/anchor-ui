@@ -256,7 +256,7 @@ export function XiaomiSection({
             </div>
             <div className="vh-kv-row">
               <span className="vh-kv-label">4. 结果</span>
-              <span className="vh-kv-value">换取 Anchor 访问令牌与刷新令牌，绑定手机号</span>
+              <span className="vh-kv-value">换取 HostBox 访问令牌与刷新令牌，绑定手机号</span>
             </div>
           </div>
         </section>

@@ -123,7 +123,7 @@ export default function UsersPage() {
       <div className="vh-page-header">
         <div className="vh-page-heading">
           <h1 className="vh-page-title">App 用户</h1>
-          <p className="vh-page-subtitle">查看手机号与邮箱验证码登录的 Anchor 用户。</p>
+          <p className="vh-page-subtitle">查看手机号与邮箱验证码登录的 HostBox 用户。</p>
         </div>
         <div className="vh-actions">
           <button

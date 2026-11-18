@@ -30,14 +30,14 @@ export default function HeroVideo() {
           muted
           playsInline
           preload="metadata"
-          aria-label="Anchor 30 秒产品介绍视频"
+          aria-label="HostBox 30 秒产品介绍视频"
         >
           <source src="/anchor-promo.mp4" type="video/mp4" />
           您的浏览器不支持视频播放。
         </video>
       </div>
       <figcaption className="mt-5 text-center text-sm text-[#6e6e73]">
-        30 秒，看看 Anchor 怎么把提醒稳稳落地。
+        30 秒，看看 HostBox 怎么把提醒稳稳落地。
       </figcaption>
     </figure>
   );

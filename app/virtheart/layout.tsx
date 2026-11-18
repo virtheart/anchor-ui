@@ -16,10 +16,10 @@ const misans = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Anchor 管理后台",
-    template: "%s · Anchor 管理后台",
+    default: "HostBox 管理后台",
+    template: "%s · HostBox 管理后台",
   },
-  description: "Anchor 待办应用内部管理后台",
+  description: "HostBox 应用内部管理后台",
   robots: {
     index: false,
     follow: false,
