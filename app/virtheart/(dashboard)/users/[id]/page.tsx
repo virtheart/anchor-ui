@@ -5,11 +5,17 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Icon } from "../../../components/icons";
-import { apiJson, type AppUser, type AppUserDetail } from "../../../lib/api";
+import {
+  apiJson,
+  type AppUser,
+  type AppUserDetail,
+  type AppUserIdentity,
+} from "../../../lib/api";
 import {
   feedbackCategoryLabel,
   feedbackStatusLabel,
   formatDateTime,
+  identityProviderLabel,
   initialOf,
   membershipSourceLabel,
   planLabel,
@@ -25,6 +31,7 @@ export default function AppUserDetailPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [unbinding, setUnbinding] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -88,6 +95,46 @@ export default function AppUserDetailPage() {
     }
   }
 
+  async function unbindIdentity(identity: AppUserIdentity) {
+    if (!user) {
+      return;
+    }
+    const label = identityProviderLabel(identity.provider);
+    if (
+      !window.confirm(
+        `确认解绑该用户的${label}（${identity.nickname ?? identity.provider_user_id}）？解绑后需重新授权才能用它登录。`,
+      )
+    ) {
+      return;
+    }
+    setUnbinding(identity.provider);
+    setNotice(null);
+    try {
+      await apiJson<void>(
+        `/api/admin/app-users/${user.id}/identities/${identity.provider}`,
+        { method: "DELETE" },
+      );
+      setUser((current) =>
+        current
+          ? {
+              ...current,
+              identities: current.identities.filter(
+                (item) => item.provider !== identity.provider,
+              ),
+            }
+          : current,
+      );
+      setNotice({ tone: "success", text: `已解绑${label}` });
+    } catch (cause) {
+      setNotice({
+        tone: "danger",
+        text: cause instanceof Error ? cause.message : `解绑${label}失败`,
+      });
+    } finally {
+      setUnbinding(null);
+    }
+  }
+
   if (loading && !user) {
     return (
       <div className="vh-card">
@@ -119,6 +166,8 @@ export default function AppUserDetailPage() {
 
   const stats = user.stats;
   const profile = user.profile;
+  // 后端滚动升级期间可能还没有 identities 字段，避免详情页直接白屏。
+  const identities = user.identities ?? [];
 
   return (
     <>
@@ -335,6 +384,68 @@ export default function AppUserDetailPage() {
           )}
         </section>
       </div>
+
+      <section className="vh-card" style={{ marginTop: 16 }}>
+        <div className="vh-card-header">
+          <div>
+            <h2 className="vh-card-title">互联登录</h2>
+            <p className="vh-card-desc">
+              用户绑定的微信 / 支付宝 / 抖音账号；每个渠道只允许一个，可直接解绑。
+            </p>
+          </div>
+        </div>
+        {identities.length === 0 ? (
+          <div className="vh-empty">未绑定任何第三方账号</div>
+        ) : (
+          <div className="vh-table-wrap">
+            <table className="vh-table">
+              <thead>
+                <tr>
+                  <th>渠道</th>
+                  <th>账号</th>
+                  <th className="vh-hide-sm">绑定时间</th>
+                  <th className="vh-hide-sm">最近授权登录</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {identities.map((identity) => (
+                  <tr key={identity.id}>
+                    <td>{identityProviderLabel(identity.provider)}</td>
+                    <td>
+                      <div>{identity.nickname ?? "—"}</div>
+                      <div className="vh-role-note vh-mono">
+                        {identity.open_id ?? identity.provider_user_id}
+                      </div>
+                    </td>
+                    <td className="is-secondary is-nowrap">
+                      {formatDateTime(identity.created_at)}
+                    </td>
+                    <td className="is-tertiary is-nowrap">
+                      {formatDateTime(identity.last_login_at)}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="vh-btn vh-btn-danger vh-btn-sm"
+                        onClick={() => void unbindIdentity(identity)}
+                        disabled={!identity.unbindable || unbinding === identity.provider}
+                        title={
+                          identity.unbindable
+                            ? undefined
+                            : "这是该用户唯一的登录方式，请先为其设置登录密码或绑定手机号 / 邮箱"
+                        }
+                      >
+                        {unbinding === identity.provider ? "处理中" : "解绑"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <div className="vh-grid-2" style={{ marginTop: 16 }}>
         <section className="vh-card">

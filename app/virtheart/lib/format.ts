@@ -22,6 +22,7 @@ const ACTION_LABELS: Record<string, string> = {
   "settings.auth.updated": "更新认证策略",
   "app_user.disabled": "停用 App 用户",
   "app_user.enabled": "恢复 App 用户",
+  "app_user.identity.unbound": "解绑用户第三方账号",
   "app_feedback.updated": "处理意见反馈",
   "membership.codes_created": "生成兑换码",
   "membership.code_updated": "更新兑换码",
@@ -66,6 +67,16 @@ export function membershipSourceLabel(source: string): string {
 
 export function planLabel(plan: string): string {
   return plan === "pro" ? "Pro 会员" : plan;
+}
+
+const IDENTITY_PROVIDER_LABELS: Record<string, string> = {
+  wechat: "微信",
+  alipay: "支付宝",
+  douyin: "抖音",
+};
+
+export function identityProviderLabel(provider: string): string {
+  return IDENTITY_PROVIDER_LABELS[provider] ?? provider;
 }
 
 export function formatPercent(rate: number | null | undefined): string {

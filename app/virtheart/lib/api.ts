@@ -559,6 +559,18 @@ export type AppUserFeedback = {
   resolved_at: string | null;
 };
 
+export type AppUserIdentity = {
+  id: string;
+  provider: string;
+  provider_user_id: string;
+  nickname: string | null;
+  open_id: string | null;
+  union_id: string | null;
+  last_login_at: string | null;
+  created_at: string;
+  unbindable: boolean;
+};
+
 export type AppUserDetail = AppUser & {
   profile: AppUserProfileSummary | null;
   membership: {
@@ -570,6 +582,7 @@ export type AppUserDetail = AppUser & {
   stats: AppUserStats;
   recent_sessions: AppUserSession[];
   recent_feedback: AppUserFeedback[];
+  identities: AppUserIdentity[];
 };
 
 export class ApiError extends Error {
