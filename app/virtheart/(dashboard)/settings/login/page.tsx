@@ -9,6 +9,7 @@ import {
   type AuthSettings,
   type DouyinSettings,
   type OAuthSettings,
+  type WeChatSettings,
 } from "../../../lib/api";
 import { AlipaySection } from "./alipay-section";
 import { AuthPolicySection } from "./auth-policy-section";
@@ -40,6 +41,7 @@ function providerCards(
   xiaomi: OAuthSettings | null,
   alipay: AlipaySettings | null,
   douyin: DouyinSettings | null,
+  wechat: WeChatSettings | null,
 ): ProviderCard[] {
   return [
     {
@@ -74,9 +76,9 @@ function providerCards(
       name: "微信",
       mark: "微",
       tint: "is-wechat",
-      status: "未接入",
-      tone: "muted",
-      detail: "开放平台应用审核中",
+      status: !wechat ? "加载中" : wechat.enabled ? "已启用" : "未启用",
+      tone: !wechat ? "muted" : wechat.configured ? "success" : wechat.enabled ? "warn" : "off",
+      detail: wechat?.app_id ? `AppID ${wechat.app_id}` : "尚未填写 AppID",
     },
   ];
 }
@@ -103,18 +105,21 @@ export default function LoginSettingsPage() {
   const [xiaomi, setXiaomi] = useState<OAuthSettings | null>(null);
   const [alipay, setAlipay] = useState<AlipaySettings | null>(null);
   const [douyin, setDouyin] = useState<DouyinSettings | null>(null);
+  const [wechat, setWechat] = useState<WeChatSettings | null>(null);
   const [auth, setAuth] = useState<AuthSettings | null>(null);
   const [loadError, setLoadError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setRefreshing(true);
-    const [xiaomiResult, alipayResult, douyinResult, authResult] = await Promise.allSettled([
-      apiJson<OAuthSettings>("/api/admin/settings/oauth"),
-      apiJson<AlipaySettings>("/api/admin/settings/alipay"),
-      apiJson<DouyinSettings>("/api/admin/settings/douyin"),
-      apiJson<AuthSettings>("/api/admin/settings/auth"),
-    ]);
+    const [xiaomiResult, alipayResult, douyinResult, wechatResult, authResult] =
+      await Promise.allSettled([
+        apiJson<OAuthSettings>("/api/admin/settings/oauth"),
+        apiJson<AlipaySettings>("/api/admin/settings/alipay"),
+        apiJson<DouyinSettings>("/api/admin/settings/douyin"),
+        apiJson<WeChatSettings>("/api/admin/settings/wechat"),
+        apiJson<AuthSettings>("/api/admin/settings/auth"),
+      ]);
     if (xiaomiResult.status === "fulfilled") {
       setXiaomi(xiaomiResult.value);
     }
@@ -124,10 +129,13 @@ export default function LoginSettingsPage() {
     if (douyinResult.status === "fulfilled") {
       setDouyin(douyinResult.value);
     }
+    if (wechatResult.status === "fulfilled") {
+      setWechat(wechatResult.value);
+    }
     if (authResult.status === "fulfilled") {
       setAuth(authResult.value);
     }
-    const failed = [xiaomiResult, alipayResult, douyinResult, authResult].find(
+    const failed = [xiaomiResult, alipayResult, douyinResult, wechatResult, authResult].find(
       (result) => result.status === "rejected",
     );
     setLoadError(
@@ -147,8 +155,9 @@ export default function LoginSettingsPage() {
       apiJson<OAuthSettings>("/api/admin/settings/oauth"),
       apiJson<AlipaySettings>("/api/admin/settings/alipay"),
       apiJson<DouyinSettings>("/api/admin/settings/douyin"),
+      apiJson<WeChatSettings>("/api/admin/settings/wechat"),
       apiJson<AuthSettings>("/api/admin/settings/auth"),
-    ]).then(([xiaomiResult, alipayResult, douyinResult, authResult]) => {
+    ]).then(([xiaomiResult, alipayResult, douyinResult, wechatResult, authResult]) => {
       if (cancelled) {
         return;
       }
@@ -161,6 +170,9 @@ export default function LoginSettingsPage() {
       if (douyinResult.status === "fulfilled") {
         setDouyin(douyinResult.value);
       }
+      if (wechatResult.status === "fulfilled") {
+        setWechat(wechatResult.value);
+      }
       if (authResult.status === "fulfilled") {
         setAuth(authResult.value);
       }
@@ -171,7 +183,7 @@ export default function LoginSettingsPage() {
     };
   }, []);
 
-  const cards = providerCards(xiaomi, alipay, douyin);
+  const cards = providerCards(xiaomi, alipay, douyin, wechat);
 
   return (
     <>
@@ -273,7 +285,17 @@ export default function LoginSettingsPage() {
           <SectionLoading label="抖音配置" onReload={() => void load()} />
         )
       ) : null}
-      {tab === "wechat" ? <WechatSection /> : null}
+      {tab === "wechat" ? (
+        wechat ? (
+          <WechatSection
+            key={`wechat-${refreshSeq}`}
+            settings={wechat}
+            onSaved={(next) => setWechat(next)}
+          />
+        ) : (
+          <SectionLoading label="微信配置" onReload={() => void load()} />
+        )
+      ) : null}
       {tab === "policy" ? (
         auth ? (
           <AuthPolicySection

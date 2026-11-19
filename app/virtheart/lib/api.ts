@@ -213,6 +213,23 @@ export type DouyinSettingsPayload = {
   clear_client_secret?: boolean;
 };
 
+export type WeChatSettings = {
+  enabled: boolean;
+  app_id: string;
+  universal_link: string;
+  secret_set: boolean;
+  configured: boolean;
+  updated_at: string | null;
+};
+
+export type WeChatSettingsPayload = {
+  enabled: boolean;
+  app_id: string;
+  universal_link: string;
+  app_secret?: string;
+  clear_app_secret?: boolean;
+};
+
 export type AuthSettings = {
   sms_login_enabled: boolean;
   sms_reset_enabled: boolean;

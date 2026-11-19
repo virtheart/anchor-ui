@@ -18,6 +18,7 @@ const ACTION_LABELS: Record<string, string> = {
   "settings.oauth.updated": "更新小米登录设置",
   "settings.alipay.updated": "更新支付宝登录设置",
   "settings.douyin.updated": "更新抖音登录设置",
+  "settings.wechat.updated": "更新微信登录设置",
   "settings.auth.updated": "更新认证策略",
   "app_user.disabled": "停用 App 用户",
   "app_user.enabled": "恢复 App 用户",
