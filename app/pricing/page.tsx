@@ -169,7 +169,11 @@ export default function PricingPage() {
         </div>
 
         <p className="mt-10 text-center text-[12px] leading-[1.8] text-[#a1a1a6]">
-          支付由支付宝提供。开通即表示同意服务条款。有疑问？
+          支付由支付宝提供。开通即表示同意
+          <Link href="/terms" className="mx-1 text-[#0066cc] hover:underline">服务条款</Link>
+          与
+          <Link href="/privacy" className="mx-1 text-[#0066cc] hover:underline">隐私政策</Link>
+          。有疑问？
           <Link href="/contact" className="mx-1 text-[#0066cc] hover:underline">联系我们</Link>
         </p>
       </div>

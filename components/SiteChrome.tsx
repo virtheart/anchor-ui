@@ -52,6 +52,7 @@ export function SiteFooter() {
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/contact">联系我们</Link>
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/about">关于我们</Link>
             <Link className="block hover:text-[#1d1d1f] hover:underline" href="/privacy">隐私政策</Link>
+            <Link className="block hover:text-[#1d1d1f] hover:underline" href="/terms">服务条款</Link>
           </div>
         </div>
         <p className="pt-5">Copyright © HostBox. 保留所有权利。</p>

@@ -110,6 +110,7 @@ export function AnchorTodoLanding() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
             <a href={invite} className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[17px] text-white transition hover:bg-[#0077ed]">申请内测</a>
             <Link href="/privacy" className="text-[17px] text-[#0066cc] hover:underline">隐私政策 ›</Link>
+            <Link href="/terms" className="text-[17px] text-[#0066cc] hover:underline">服务条款 ›</Link>
           </div>
         </div>
       </section>
