@@ -134,13 +134,21 @@ export type AssistantModelsPayload = {
   api_key?: string;
 };
 
+export type SmsTemplate = {
+  key: string;
+  label: string;
+  description: string;
+  code: string;
+  variables: string[];
+  default_code: string;
+};
+
 export type SmsSettings = {
   enabled: boolean;
   endpoint: string;
   access_key_id: string;
   sign_name: string;
-  template_code: string;
-  template_param_name: string;
+  templates: SmsTemplate[];
   secret_set: boolean;
   updated_at: string | null;
 };
@@ -151,8 +159,7 @@ export type SmsSettingsPayload = {
   access_key_id: string;
   access_key_secret?: string;
   sign_name: string;
-  template_code: string;
-  template_param_name: string;
+  templates: Record<string, string>;
   clear_access_key_secret?: boolean;
 };
 

@@ -16,8 +16,7 @@ type FormState = {
   endpoint: string;
   access_key_id: string;
   sign_name: string;
-  template_code: string;
-  template_param_name: string;
+  templates: Record<string, string>;
 };
 
 type Notice = {
@@ -31,8 +30,9 @@ function toForm(settings: SmsSettings): FormState {
     endpoint: settings.endpoint,
     access_key_id: settings.access_key_id,
     sign_name: settings.sign_name,
-    template_code: settings.template_code,
-    template_param_name: settings.template_param_name,
+    templates: Object.fromEntries(
+      settings.templates.map((item) => [item.key, item.code]),
+    ),
   };
 }
 
@@ -42,6 +42,7 @@ export default function SmsSettingsPage() {
   const [secret, setSecret] = useState("");
   const [clearSecret, setClearSecret] = useState(false);
   const [testTo, setTestTo] = useState("19288304637");
+  const [testTemplate, setTestTemplate] = useState("login");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -102,6 +103,15 @@ export default function SmsSettingsPage() {
     setNotice(null);
   }
 
+  function patchTemplate(key: string, code: string) {
+    setForm((current) =>
+      current
+        ? { ...current, templates: { ...current.templates, [key]: code } }
+        : current,
+    );
+    setNotice(null);
+  }
+
   function resetForm() {
     if (!settings) {
       return;
@@ -127,8 +137,9 @@ export default function SmsSettingsPage() {
       endpoint: form.endpoint.trim(),
       access_key_id: form.access_key_id.trim(),
       sign_name: form.sign_name.trim(),
-      template_code: form.template_code.trim(),
-      template_param_name: form.template_param_name.trim(),
+      templates: Object.fromEntries(
+        Object.entries(form.templates).map(([key, code]) => [key, code.trim()]),
+      ),
       clear_access_key_secret: clearSecret || undefined,
       access_key_secret: !clearSecret && secret ? secret : undefined,
     };
@@ -161,7 +172,7 @@ export default function SmsSettingsPage() {
     try {
       const result = await apiJson<SmsTestResult>("/api/admin/settings/sms/test", {
         method: "POST",
-        body: JSON.stringify({ to: testTo.trim() }),
+        body: JSON.stringify({ to: testTo.trim(), template: testTemplate }),
       });
       setTestNotice({ tone: "success", text: `测试短信已发送至 ${result.to}` });
     } catch (cause) {
@@ -179,7 +190,9 @@ export default function SmsSettingsPage() {
       <div className="vh-page-header">
         <div className="vh-page-heading">
           <h1 className="vh-page-title">短信设置</h1>
-          <p className="vh-page-subtitle">配置阿里云短信服务，用于手机号验证码登录。</p>
+          <p className="vh-page-subtitle">
+            配置阿里云短信服务：登录验证、重置密码、会员开通与到期、退款通知。
+          </p>
         </div>
         <div className="vh-actions">
           <button
@@ -340,35 +353,40 @@ export default function SmsSettingsPage() {
                 />
               </div>
 
-              <div className="vh-field">
-                <label className="vh-label" htmlFor="sms-template-code">
-                  模板 Code <span className="vh-required">*</span>
+              <div className="vh-field is-wide">
+                <label className="vh-label">
+                  业务模板 <span className="vh-required">*</span>
                 </label>
-                <input
-                  id="sms-template-code"
-                  className="vh-input"
-                  value={form.template_code}
-                  onChange={(event) => patch("template_code", event.target.value)}
-                  placeholder="SMS_310290043"
-                  disabled={saving}
-                  required
-                />
-              </div>
-
-              <div className="vh-field">
-                <label className="vh-label" htmlFor="sms-template-param">
-                  模板变量名
-                </label>
-                <input
-                  id="sms-template-param"
-                  className="vh-input"
-                  value={form.template_param_name}
-                  onChange={(event) => patch("template_param_name", event.target.value)}
-                  placeholder="code"
-                  disabled={saving}
-                  required
-                />
-                <span className="vh-hint">例如模板内容为 ${"{code}"} 时填写 code。</span>
+                <span className="vh-hint">
+                  按业务场景分别填写阿里云模板 CODE。留空表示该场景暂不发送，已开通的场景
+                  （登录验证、重置密码、会员开通）建议都填上。
+                </span>
+                <div className="vh-template-list">
+                  {settings?.templates.map((item) => (
+                    <div className="vh-template-row" key={item.key}>
+                      <div className="vh-template-meta">
+                        <div className="vh-template-name">
+                          {item.label}
+                          {form.templates[item.key]?.trim() ? null : (
+                            <span className="vh-template-off">未配置</span>
+                          )}
+                        </div>
+                        <div className="vh-hint">{item.description}</div>
+                        <div className="vh-hint vh-mono">
+                          变量：{item.variables.map((name) => `\${${name}}`).join("  ")}
+                        </div>
+                      </div>
+                      <input
+                        className="vh-input vh-mono vh-template-input"
+                        aria-label={`${item.label}模板 CODE`}
+                        value={form.templates[item.key] ?? ""}
+                        onChange={(event) => patchTemplate(item.key, event.target.value)}
+                        placeholder={item.default_code}
+                        disabled={saving}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -436,8 +454,12 @@ export default function SmsSettingsPage() {
                   <span className="vh-kv-value">{settings?.sign_name ?? "—"}</span>
                 </div>
                 <div className="vh-kv-row">
-                  <span className="vh-kv-label">验证码模板</span>
-                  <span className="vh-kv-value vh-mono">{settings?.template_code ?? "—"}</span>
+                  <span className="vh-kv-label">已配置模板</span>
+                  <span className="vh-kv-value">
+                    {settings
+                      ? `${settings.templates.filter((item) => item.code).length} / ${settings.templates.length}`
+                      : "—"}
+                  </span>
                 </div>
                 <div className="vh-kv-row">
                   <span className="vh-kv-label">最近更新</span>
@@ -453,6 +475,30 @@ export default function SmsSettingsPage() {
                   <p className="vh-card-desc">使用当前已保存的配置发送一条真实短信。</p>
                 </div>
               </div>
+              <div className="vh-field">
+                <label className="vh-label" htmlFor="sms-test-template">
+                  测试模板
+                </label>
+                <select
+                  id="sms-test-template"
+                  className="vh-input"
+                  value={testTemplate}
+                  onChange={(event) => {
+                    setTestTemplate(event.target.value);
+                    setTestNotice(null);
+                  }}
+                  disabled={testing}
+                >
+                  {(settings?.templates ?? []).map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label}
+                      {item.code ? "" : "（未配置）"}
+                    </option>
+                  ))}
+                </select>
+                <span className="vh-hint">模板变量自动填样例值，用于核对文案。</span>
+              </div>
+
               <div className="vh-field">
                 <label className="vh-label" htmlFor="sms-test-to">
                   测试手机号

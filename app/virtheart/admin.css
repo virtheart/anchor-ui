@@ -1875,3 +1875,66 @@ body {
     position: static;
   }
 }
+
+/* 短信业务模板：一行一个场景，右侧填 CODE */
+.vh-template-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--vh-border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.vh-template-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--vh-border-subtle);
+}
+
+.vh-template-row:last-child {
+  border-bottom: none;
+}
+
+.vh-template-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vh-template-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vh-text-primary);
+}
+
+.vh-template-off {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vh-text-tertiary);
+  background: var(--vh-bg-subtle, rgba(0, 0, 0, 0.05));
+}
+
+.vh-template-input {
+  flex: none;
+  width: 190px;
+}
+
+@media (max-width: 720px) {
+  .vh-template-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vh-template-input {
+    width: 100%;
+  }
+}
