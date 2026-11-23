@@ -297,6 +297,7 @@ export default function UsersPage() {
                   <th className="vh-hide-sm">登录设备</th>
                   <th className="vh-hide-sm">最近登录</th>
                   <th className="vh-hide-sm">注册时间</th>
+                  <th className="vh-hide-sm">注册 IP</th>
                   <th>操作</th>
                 </tr>
               </thead>
@@ -335,6 +336,9 @@ export default function UsersPage() {
                     </td>
                     <td className="vh-hide-sm is-tertiary is-nowrap">
                       {formatDateTime(user.created_at)}
+                    </td>
+                    <td className="vh-hide-sm is-tertiary is-nowrap">
+                      <span className="vh-mono">{user.registration_ip ?? "—"}</span>
                     </td>
                     <td>
                       <div className="vh-actions">

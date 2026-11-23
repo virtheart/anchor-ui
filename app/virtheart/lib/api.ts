@@ -263,6 +263,7 @@ export type AppUser = {
   status: "active" | "disabled";
   cohort: "standard" | "beta";
   last_login_at: string | null;
+  registration_ip: string | null;
   created_at: string;
   active_sessions: number;
 };

@@ -295,6 +295,10 @@ export default function AppUserDetailPage() {
               <span className="vh-kv-value">{formatDateTime(user.created_at)}</span>
             </div>
             <div className="vh-kv-row">
+              <span className="vh-kv-label">注册 IP</span>
+              <span className="vh-kv-value vh-mono">{user.registration_ip ?? "—"}</span>
+            </div>
+            <div className="vh-kv-row">
               <span className="vh-kv-label">最近登录</span>
               <span className="vh-kv-value">{formatDateTime(user.last_login_at)}</span>
             </div>
