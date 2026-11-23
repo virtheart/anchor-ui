@@ -36,6 +36,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "管理",
     items: [
       { href: "/users", label: "App 用户", icon: "users" },
+      { href: "/moderation", label: "内容审核", icon: "shield" },
       { href: "/push", label: "推送通知", icon: "send" },
       { href: "/settings/push", label: "推送设置", icon: "phone" },
       { href: "/settings/login", label: "登录与第三方", icon: "key" },
