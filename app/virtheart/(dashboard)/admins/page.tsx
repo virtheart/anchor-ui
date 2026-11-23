@@ -14,7 +14,7 @@ import { formatDateTime, initialOf, roleLabel } from "../../lib/format";
 type Notice = { tone: "success" | "danger"; text: string };
 type Role = AdminAccount["role"];
 
-const ROLES: Role[] = ["superadmin", "admin", "support", "analyst"];
+const ROLES: Role[] = ["superadmin", "admin", "support", "analyst", "moderator"];
 
 export default function AdminsPage() {
   const { admin, sessionExpiresAt } = useAdmin();

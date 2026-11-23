@@ -866,7 +866,7 @@ export type AdminAccount = {
   id: string;
   email: string;
   display_name: string;
-  role: "superadmin" | "admin" | "support" | "analyst";
+  role: "superadmin" | "admin" | "support" | "analyst" | "moderator";
   status: "active" | "disabled";
   last_login_at: string | null;
   created_at: string;

@@ -3,6 +3,7 @@ const ROLE_LABELS: Record<string, string> = {
   admin: "管理员",
   support: "客服",
   analyst: "分析员",
+  moderator: "审核员",
 };
 
 const ACTION_LABELS: Record<string, string> = {
