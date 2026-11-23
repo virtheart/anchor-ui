@@ -104,7 +104,7 @@ export default function FreeLimitsSettingsPage() {
         <div className="vh-page-heading">
           <h1 className="vh-page-title">免费权益</h1>
           <p className="vh-page-subtitle">
-            控制免费用户可同时保留的进行中提醒数量；Pro 用户始终不受限。
+            控制免费用户每个自然日的提醒数量上限；Pro 用户始终不受限。
           </p>
         </div>
         <div className="vh-actions">
@@ -144,7 +144,7 @@ export default function FreeLimitsSettingsPage() {
             <div>
               <h2 className="vh-card-title">任务提醒</h2>
               <p className="vh-card-desc">
-                统计未完成、未删除、触发时间在未来且带提醒的任务。设为 0
+                按用户时区逐日计算：当天会响的提醒各占 1 个名额，跨天区间任务在覆盖的每一天各占 1 个。设为 0
                 表示免费用户不能新增提醒。
               </p>
             </div>
@@ -153,7 +153,7 @@ export default function FreeLimitsSettingsPage() {
           <div className="vh-form-grid">
             <div className="vh-field">
               <label className="vh-label" htmlFor="free-reminder-limit">
-                免费用户进行中提醒上限
+                免费用户每日提醒上限
               </label>
               <input
                 id="free-reminder-limit"
