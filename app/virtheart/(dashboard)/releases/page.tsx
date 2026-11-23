@@ -128,39 +128,18 @@ export default function AppReleasesPage() {
     const buildText = buildNumber.trim();
     const build = Number.parseInt(buildText, 10);
     if (buildText && (!Number.isFinite(build) || build <= 0)) {
-      setNotice({ tone: "danger", text: "构建号必须是正整数，或留空自动解析" });
+      setNotice({ tone: "danger", text: "构建号必须是正整数，留空则由服务器从安装包解析" });
       return;
     }
-    const form = new FormData();
-    form.set("platform", platform);
-    if (versionName.trim()) {
-      form.set("version_name", versionName.trim());
-    }
-    if (buildText) {
-      form.set("build_number", String(build));
-    }
-    form.set("release_notes", releaseNotes.trim());
-    form.set("published", publishNow ? "true" : "false");
-    form.set("file", file);
     setUploading(true);
     setNotice(null);
-    // 填了版本号与构建号时走浏览器直传，留空则回退到后端代传以自动解析安装包。
-    const direct = Boolean(versionName.trim() && buildText);
+    // 统一走浏览器直传对象存储（带实时进度），不经服务器中转；
+    // 版本号 / 构建号留空时，服务器在登记阶段从已上传的安装包中解析。
     try {
-      let created: AppReleaseItem;
-      if (direct) {
-        created = await uploadDirect(file, {
-          versionName: versionName.trim(),
-          buildNumber: build,
-        });
-      } else {
-        setStage("上传中");
-        setPercent(0);
-        created = await apiJson<AppReleaseItem>("/api/admin/app-releases", {
-          method: "POST",
-          body: form,
-        });
-      }
+      const created = await uploadDirect(file, {
+        versionName: versionName.trim(),
+        buildNumber: buildText ? build : null,
+      });
       setData((current) =>
         current
           ? { items: [created, ...current.items], total: current.total + 1 }
@@ -192,19 +171,21 @@ export default function AppReleasesPage() {
 
   async function uploadDirect(
     selected: File,
-    meta: { versionName: string; buildNumber: number },
+    meta: { versionName: string; buildNumber: number | null },
   ): Promise<AppReleaseItem> {
     setStage("计算 SHA256");
     setPercent(0);
     const sha256 = await sha256OfFile(selected, (ratio) => setPercent(ratio));
 
     setStage("申请上传地址");
+    const versionFields = meta.versionName
+      ? { version_name: meta.versionName, build_number: meta.buildNumber }
+      : {};
     const ticket = await apiJson<DirectTicket>("/api/admin/app-releases/presign", {
       method: "POST",
       body: JSON.stringify({
         platform,
-        version_name: meta.versionName,
-        build_number: meta.buildNumber,
+        ...versionFields,
         file_name: selected.name,
         size_bytes: selected.size,
         sha256,
@@ -217,14 +198,13 @@ export default function AppReleasesPage() {
       setPercent(ratio),
     );
 
-    setStage("校验并登记");
+    setStage("校验并解析版本");
     setPercent(1);
     return apiJson<AppReleaseItem>("/api/admin/app-releases/complete", {
       method: "POST",
       body: JSON.stringify({
         platform,
-        version_name: meta.versionName,
-        build_number: meta.buildNumber,
+        ...versionFields,
         file_name: selected.name,
         size_bytes: selected.size,
         sha256,
@@ -297,7 +277,7 @@ export default function AppReleasesPage() {
         <div>
           <h1 className="vh-page-title">App 版本</h1>
           <p className="vh-page-desc">
-            上传安装包并发布；版本号与构建号可以留空，服务器会自动从安装包中解析。
+            上传安装包并发布；浏览器直传对象存储并实时显示进度，版本号与构建号可留空自动解析。
           </p>
         </div>
         <div className="vh-actions">
@@ -363,7 +343,7 @@ export default function AppReleasesPage() {
                 className="vh-input"
                 value={versionName}
                 onChange={(event) => setVersionName(event.target.value)}
-                placeholder="留空自动解析，例如 1.4.0"
+                placeholder="留空自动解析，例如 1.5.1"
               />
             </label>
             <label className="vh-field">
@@ -401,13 +381,13 @@ export default function AppReleasesPage() {
               <span className="vh-hint">
                 {file
                   ? `${file.name} · ${formatSize(file.size)}`
-                  : "APK 通常 100~300MB，填写版本号与构建号后由浏览器直传对象存储"}
+                  : "APK 通常 100~300MB，浏览器直传对象存储，带实时进度"}
               </span>
             </label>
           </div>
           <p className="vh-hint" style={{ marginBottom: 16 }}>
-            版本号与构建号留空时，服务器会读取 APK 的 AndroidManifest / IPA 的 Info.plist
-            自动填入；手动填写则优先使用手动值。
+            版本号与构建号留空时，服务器会在安装包上传完成后读取 APK 的 AndroidManifest /
+            IPA 的 Info.plist 自动填入；手动填写则优先使用手动值。整个上传过程在浏览器与对象存储之间直连，不经过服务器中转。
           </p>
           <label className="vh-field">
             <span className="vh-label">更新说明</span>
