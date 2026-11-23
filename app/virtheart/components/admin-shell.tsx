@@ -28,6 +28,8 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/usage", label: "助手用量", icon: "sparkles" },
       { href: "/feedback", label: "意见反馈", icon: "chat" },
       { href: "/membership", label: "会员与兑换码", icon: "card" },
+      { href: "/billing", label: "支付订单", icon: "card" },
+      { href: "/releases", label: "App 版本", icon: "phone" },
     ],
   },
   {

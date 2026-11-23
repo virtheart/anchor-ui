@@ -12,6 +12,7 @@ import { formatDateTime } from "../../../lib/format";
 
 type FormState = {
   enabled: boolean;
+  payment_enabled: boolean;
   sandbox: boolean;
   app_id: string;
   pid: string;
@@ -32,6 +33,7 @@ export function AlipaySection({
 }) {
   const [form, setForm] = useState<FormState>({
     enabled: settings.enabled,
+    payment_enabled: settings.payment_enabled,
     sandbox: settings.sandbox,
     app_id: settings.app_id,
     pid: settings.pid,
@@ -62,6 +64,7 @@ export function AlipaySection({
     }
     const payload: AlipaySettingsPayload = {
       enabled: form.enabled,
+      payment_enabled: form.payment_enabled,
       sandbox: form.sandbox,
       app_id: form.app_id.trim(),
       pid: form.pid.trim(),
@@ -78,7 +81,7 @@ export function AlipaySection({
         body: JSON.stringify(payload),
       });
       onSaved(data);
-      setNotice({ tone: "success", text: "支付宝登录配置已保存" });
+      setNotice({ tone: "success", text: "支付宝配置已保存" });
     } catch (cause) {
       setNotice({
         tone: "danger",
@@ -127,6 +130,32 @@ export function AlipaySection({
                 />
                 <span className="vh-switch-track" />
                 <span className="vh-switch-text">{form.sandbox ? "沙箱" : "生产"}</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="vh-field is-wide">
+            <div className="vh-spread">
+              <div>
+                <span className="vh-label">App 支付</span>
+                <span className="vh-hint">
+                  开启后 App 可创建 Pro 永久版 / AI 点数包订单并唤起支付宝付款。
+                  登录开关与支付开关互相独立。
+                </span>
+              </div>
+              <label className="vh-switch">
+                <input
+                  type="checkbox"
+                  checked={form.payment_enabled}
+                  onChange={(event) =>
+                    patch("payment_enabled", event.target.checked)
+                  }
+                  disabled={saving}
+                />
+                <span className="vh-switch-track" />
+                <span className="vh-switch-text">
+                  {form.payment_enabled ? "已开启" : "已关闭"}
+                </span>
               </label>
             </div>
           </div>
@@ -256,6 +285,7 @@ export function AlipaySection({
               onClick={() => {
                 setForm({
                   enabled: settings.enabled,
+                  payment_enabled: settings.payment_enabled,
                   sandbox: settings.sandbox,
                   app_id: settings.app_id,
                   pid: settings.pid,
@@ -308,6 +338,17 @@ export function AlipaySection({
               </span>
             </div>
             <div className="vh-kv-row">
+              <span className="vh-kv-label">支付可用性</span>
+              <span
+                className={`vh-pill ${settings.payment_configured ? "is-success" : ""}`}
+              >
+                <span
+                  className={`vh-status-dot ${settings.payment_configured ? "" : "is-off"}`}
+                />
+                {settings.payment_configured ? "已开启" : "未开启"}
+              </span>
+            </div>
+            <div className="vh-kv-row">
               <span className="vh-kv-label">运行环境</span>
               <span className="vh-kv-value">{settings.sandbox ? "沙箱" : "生产"}</span>
             </div>
@@ -329,6 +370,12 @@ export function AlipaySection({
                 {settings.alipay_public_key ? "已配置" : "未配置"}
               </span>
             </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">异步通知地址</span>
+              <span className="vh-kv-value vh-mono">
+                {settings.notify_url || "—"}
+              </span>
+            </div>
           </div>
         </section>
 
@@ -343,7 +390,7 @@ export function AlipaySection({
             <div className="vh-kv-row">
               <span className="vh-kv-label">1. 平台开通</span>
               <span className="vh-kv-value">
-                支付宝开放平台创建应用，签约「App 支付宝登录」，并完成应用上线
+                支付宝开放平台创建应用，签约「App 支付宝登录」与「App 支付」，并完成应用上线
               </span>
             </div>
             <div className="vh-kv-row">
@@ -363,6 +410,12 @@ export function AlipaySection({
             <div className="vh-kv-row">
               <span className="vh-kv-label">5. 结果</span>
               <span className="vh-kv-value">换取支付宝 open_id / user_id，签发 HostBox 访问令牌</span>
+            </div>
+            <div className="vh-kv-row">
+              <span className="vh-kv-label">6. 支付回调</span>
+              <span className="vh-kv-value vh-mono">
+                POST /api/payments/alipay/notify（公网 HTTPS，验签后发放权益）
+              </span>
             </div>
           </div>
         </section>

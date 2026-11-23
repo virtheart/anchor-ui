@@ -6,7 +6,7 @@ import { DEFAULT_TERMS } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "服务条款 · HostBox",
-  description: "HostBox 服务条款：账号、用户行为规范、知识产权、AI 助手、订阅付费与免责声明。",
+  description: "HostBox 服务条款：账号、用户行为规范、知识产权、订阅付费与免责声明。",
 };
 
 export default function Page() {

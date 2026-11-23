@@ -8,6 +8,7 @@ import { apiJson, type AppUser, type AppUserList } from "../../lib/api";
 import { formatDateTime, initialOf } from "../../lib/format";
 
 type StatusFilter = "" | "active" | "disabled";
+type CohortFilter = "" | "standard" | "beta";
 
 type Notice = {
   tone: "success" | "danger";
@@ -32,7 +33,12 @@ export default function UsersPage() {
   const [data, setData] = useState<AppUserList | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
-  const [applied, setApplied] = useState({ query: "", status: "" as StatusFilter });
+  const [cohortFilter, setCohortFilter] = useState<CohortFilter>("");
+  const [applied, setApplied] = useState({
+    query: "",
+    status: "" as StatusFilter,
+    cohort: "" as CohortFilter,
+  });
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +51,9 @@ export default function UsersPage() {
     }
     if (applied.status) {
       params.set("status", applied.status);
+    }
+    if (applied.cohort) {
+      params.set("cohort", applied.cohort);
     }
     try {
       setData(await apiJson<AppUserList>(`/api/admin/app-users?${params.toString()}`));
@@ -64,6 +73,9 @@ export default function UsersPage() {
     }
     if (applied.status) {
       params.set("status", applied.status);
+    }
+    if (applied.cohort) {
+      params.set("cohort", applied.cohort);
     }
     apiJson<AppUserList>(`/api/admin/app-users?${params.toString()}`)
       .then((result) => {
@@ -112,6 +124,40 @@ export default function UsersPage() {
       setNotice({
         tone: "danger",
         text: cause instanceof Error ? cause.message : "更新账号状态失败",
+      });
+    } finally {
+      setUpdating("");
+    }
+  }
+
+  async function toggleCohort(user: AppUser) {
+    const nextCohort = user.cohort === "beta" ? "standard" : "beta";
+    setUpdating(user.id);
+    setNotice(null);
+    try {
+      const updated = await apiJson<AppUser>(`/api/admin/app-users/${user.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ cohort: nextCohort }),
+      });
+      setData((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((item) => (item.id === updated.id ? updated : item)),
+            }
+          : current,
+      );
+      setNotice({
+        tone: "success",
+        text:
+          nextCohort === "beta"
+            ? "已加入内测分组，App 将显示 AI 入口"
+            : "已移出内测分组，App 将隐藏 AI 入口",
+      });
+    } catch (cause) {
+      setNotice({
+        tone: "danger",
+        text: cause instanceof Error ? cause.message : "更新用户分组失败",
       });
     } finally {
       setUpdating("");
@@ -180,7 +226,7 @@ export default function UsersPage() {
             event.preventDefault();
             setLoading(true);
             setNotice(null);
-            setApplied({ query: search, status: statusFilter });
+            setApplied({ query: search, status: statusFilter, cohort: cohortFilter });
           }}
         >
           <div className="vh-search">
@@ -200,13 +246,29 @@ export default function UsersPage() {
               setStatusFilter(next);
               setLoading(true);
               setNotice(null);
-              setApplied({ query: search, status: next });
+              setApplied({ query: search, status: next, cohort: cohortFilter });
             }}
             aria-label="筛选账号状态"
           >
             <option value="">全部状态</option>
             <option value="active">正常</option>
             <option value="disabled">已停用</option>
+          </select>
+          <select
+            className="vh-select vh-filter"
+            value={cohortFilter}
+            onChange={(event) => {
+              const next = event.target.value as CohortFilter;
+              setCohortFilter(next);
+              setLoading(true);
+              setNotice(null);
+              setApplied({ query: search, status: statusFilter, cohort: next });
+            }}
+            aria-label="筛选用户分组"
+          >
+            <option value="">全部分组</option>
+            <option value="standard">普通用户</option>
+            <option value="beta">内测分组</option>
           </select>
           <button type="submit" className="vh-btn vh-btn-primary vh-btn-sm" disabled={loading}>
             搜索
@@ -231,6 +293,7 @@ export default function UsersPage() {
                 <tr>
                   <th>用户</th>
                   <th>状态</th>
+                  <th>分组</th>
                   <th className="vh-hide-sm">登录设备</th>
                   <th className="vh-hide-sm">最近登录</th>
                   <th className="vh-hide-sm">注册时间</th>
@@ -261,6 +324,11 @@ export default function UsersPage() {
                         {user.status === "active" ? "正常" : "已停用"}
                       </span>
                     </td>
+                    <td>
+                      <span className={`vh-pill ${user.cohort === "beta" ? "is-accent" : ""}`}>
+                        {user.cohort === "beta" ? "内测" : "普通"}
+                      </span>
+                    </td>
                     <td className="vh-hide-sm is-secondary">{user.active_sessions}</td>
                     <td className="vh-hide-sm is-tertiary is-nowrap">
                       {formatDateTime(user.last_login_at)}
@@ -276,6 +344,14 @@ export default function UsersPage() {
                         >
                           详情
                         </Link>
+                        <button
+                          type="button"
+                          className="vh-btn vh-btn-secondary vh-btn-sm"
+                          onClick={() => void toggleCohort(user)}
+                          disabled={updating === user.id}
+                        >
+                          {user.cohort === "beta" ? "移出内测" : "设为内测"}
+                        </button>
                         <button
                           type="button"
                           className={`vh-btn vh-btn-sm ${

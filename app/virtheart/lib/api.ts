@@ -186,17 +186,21 @@ export type OAuthSettingsPayload = {
 
 export type AlipaySettings = {
   enabled: boolean;
+  payment_enabled: boolean;
   sandbox: boolean;
   app_id: string;
   pid: string;
   alipay_public_key: string;
   private_key_set: boolean;
   configured: boolean;
+  payment_configured: boolean;
+  notify_url: string;
   updated_at: string | null;
 };
 
 export type AlipaySettingsPayload = {
   enabled: boolean;
+  payment_enabled: boolean;
   sandbox: boolean;
   app_id: string;
   pid: string;
@@ -257,6 +261,7 @@ export type AppUser = {
   display_name: string;
   avatar_url: string | null;
   status: "active" | "disabled";
+  cohort: "standard" | "beta";
   last_login_at: string | null;
   created_at: string;
   active_sessions: number;
@@ -285,9 +290,78 @@ export type AuditLogList = {
   total: number;
 };
 
+export type OverviewUsers = {
+  total: number;
+  active: number;
+  disabled: number;
+  new_today: number;
+  new_7d: number;
+  pro: number;
+  pro_lifetime: number;
+};
+
+export type OverviewRevenueDay = {
+  date: string;
+  orders: number;
+  amount_cents: number;
+};
+
+export type OverviewProductSales = {
+  product_code: string;
+  product_name: string;
+  orders: number;
+  amount_cents: number;
+};
+
+export type OverviewBilling = {
+  paid_orders: number;
+  paid_amount_cents: number;
+  today_orders: number;
+  today_amount_cents: number;
+  pending_orders: number;
+  failed_orders: number;
+  trend: OverviewRevenueDay[];
+  products: OverviewProductSales[];
+};
+
+export type OverviewAssistant = {
+  calls_today: number;
+  users_today: number;
+  calls_7d: number;
+  free_daily_limit: number;
+  pro_daily_limit: number;
+};
+
+export type OverviewFeedback = {
+  open: number;
+  in_progress: number;
+  resolved_7d: number;
+};
+
+export type OverviewRelease = {
+  platform: "android" | "ios";
+  version_label: string;
+  created_at: string;
+  download_count: number;
+};
+
+export type OverviewServices = {
+  email: boolean;
+  alipay_payment: boolean;
+  storage: boolean;
+  assistant: boolean;
+  push: boolean;
+};
+
 export type Overview = {
   admin_count: number;
   active_admin_count: number;
+  users: OverviewUsers;
+  billing: OverviewBilling;
+  assistant: OverviewAssistant;
+  feedback: OverviewFeedback;
+  releases: OverviewRelease[];
+  services: OverviewServices;
   email: {
     pending: number;
     sending: number;
@@ -668,6 +742,15 @@ export async function readError(response: Response): Promise<string> {
         })
         .join("；");
     }
+    if (data.detail && typeof data.detail === "object") {
+      const detail = data.detail as { message?: unknown; msg?: unknown };
+      if (typeof detail.message === "string" && detail.message) {
+        return detail.message;
+      }
+      if (typeof detail.msg === "string" && detail.msg) {
+        return detail.msg;
+      }
+    }
   } catch {
     // fall through to the status message
   }
@@ -727,6 +810,38 @@ export type PushCampaign = {
 
 export type PushCampaignList = {
   items: PushCampaign[];
+};
+
+export type BillingOrderItem = {
+  id: string;
+  out_trade_no: string;
+  alipay_trade_no: string | null;
+  app_user_id: string;
+  user_display_name: string | null;
+  user_phone: string | null;
+  user_email: string | null;
+  product_code: string;
+  product_name: string;
+  product_kind: string;
+  amount_cents: number;
+  amount: string;
+  credits: number;
+  status: "pending" | "paid" | "closed" | "refunded" | "failed" | string;
+  paid_at: string | null;
+  expires_at: string;
+  created_at: string;
+};
+
+export type BillingOrderList = {
+  items: BillingOrderItem[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+export type BillingOrderDetail = BillingOrderItem & {
+  duration_days: number | null;
+  raw_notify: Record<string, unknown> | null;
 };
 
 export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -811,4 +926,25 @@ export type BackupRunResult = {
   ok: boolean;
   message: string;
   backups: BackupList;
+};
+
+export type AppReleaseItem = {
+  id: string;
+  platform: "android" | "ios";
+  version_name: string;
+  build_number: number;
+  version_label: string;
+  file_name: string;
+  size_bytes: number;
+  sha256: string;
+  release_notes: string | null;
+  published: boolean;
+  published_at: string | null;
+  download_count: number;
+  created_at: string;
+};
+
+export type AppReleaseList = {
+  items: AppReleaseItem[];
+  total: number;
 };

@@ -1938,3 +1938,238 @@ body {
     width: 100%;
   }
 }
+
+/* ── 概览页 ─────────────────────────────────────────────────────────────── */
+
+.vh-overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vh-overview-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--vh-surface-muted);
+  border-radius: 14px;
+}
+
+.vh-overview-metric-label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-overview-metric-value {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vh-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 190px;
+  padding-top: 4px;
+}
+
+.vh-bar-col {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vh-bar-value {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--vh-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vh-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--vh-surface-muted);
+  border-radius: 10px;
+}
+
+.vh-bar-fill {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f5915f, var(--vh-accent));
+  transition: height 0.3s ease;
+}
+
+.vh-bar-fill.is-empty {
+  background: var(--vh-border);
+}
+
+.vh-bar-label {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vh-product-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vh-product-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.vh-product-name {
+  font-weight: 500;
+}
+
+.vh-product-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vh-progress {
+  height: 8px;
+  overflow: hidden;
+  background: var(--vh-surface-muted);
+  border-radius: 999px;
+}
+
+.vh-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vh-accent);
+}
+
+.vh-product-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-service-list,
+.vh-release-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vh-service-row,
+.vh-release-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  transition: background 0.15s ease;
+}
+
+.vh-service-row:hover {
+  background: var(--vh-surface-muted);
+}
+
+.vh-service-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: var(--vh-surface-muted);
+  border-radius: 10px;
+  color: var(--vh-text-secondary);
+}
+
+.vh-service-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vh-service-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vh-service-desc {
+  font-size: 12px;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-release-version {
+  flex: none;
+  font-size: 12px;
+  color: var(--vh-text-secondary);
+}
+
+.vh-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vh-todo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--vh-border-subtle);
+  border-radius: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.vh-todo-row:hover {
+  background: var(--vh-surface-muted);
+  border-color: var(--vh-border-strong);
+}
+
+.vh-todo-label {
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .vh-bar-chart {
+    height: 160px;
+    gap: 6px;
+  }
+
+  .vh-bar-value {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .vh-overview-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
