@@ -132,6 +132,13 @@ export default function ModerationQueuePage() {
         const oldValue = isAvatar ? "—" : (item.baseline?.text ?? "—");
         const baselineVersion = item.baseline?.version ?? null;
         const pendingVersion = item.payload.version ?? null;
+        // 审核单里存的是提交时的快照：左图固定取 baseline 版本，不能再读实时头像，
+        // 否则通过后用户指针已切到新图，左右会显示成同一张。
+        const baselineAvatarSrc = baselineVersion
+          ? `/api/app/avatars/${item.app_user_id}?v=${baselineVersion}`
+          : `/api/app/avatars/${item.app_user_id}?v=legacy`;
+        const hasBaselineAvatar = Boolean(baselineVersion || item.baseline?.url);
+        const pendingLabel = item.status === "pending" ? "待审" : "审核后";
         const steps = reviewSteps(item);
 
         return (
@@ -171,13 +178,13 @@ export default function ModerationQueuePage() {
             <div className="vh-review-body">
               <div className="vh-review-compare">
                 <div className="vh-review-side">
-                  <span className="vh-label">当前{targetLabel}</span>
+                  <span className="vh-label">审核前{targetLabel}</span>
                   {isAvatar ? (
-                    baselineVersion || item.avatar_url ? (
+                    hasBaselineAvatar ? (
                       <ImagePreview
-                        src={`/api/app/avatars/${item.app_user_id}`}
-                        alt="当前头像"
-                        label="当前生效头像"
+                        src={baselineAvatarSrc}
+                        alt="审核前头像"
+                        label="审核前生效头像"
                       />
                     ) : (
                       <span className="vh-hint">无头像</span>
@@ -193,7 +200,7 @@ export default function ModerationQueuePage() {
 
                 <div className="vh-review-side">
                   <span className="vh-label">
-                    待审{targetLabel}
+                    {pendingLabel}{targetLabel}
                     {item.status === "pending" ? (
                       <span className="vh-hint"> · 尚未生效</span>
                     ) : null}
@@ -202,8 +209,8 @@ export default function ModerationQueuePage() {
                     pendingVersion ? (
                       <ImagePreview
                         src={`/api/app/avatars/${item.app_user_id}?v=${pendingVersion}`}
-                        alt="待审头像"
-                        label="待审头像（点击图片可放大）"
+                        alt={`${pendingLabel}头像`}
+                        label={`${pendingLabel}头像（点击图片可放大）`}
                         highlighted
                       />
                     ) : (
