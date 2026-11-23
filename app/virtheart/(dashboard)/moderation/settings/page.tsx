@@ -29,6 +29,9 @@ type Settings = {
   budget_pass_ratio: number;
   budget_exceed_action: "alert" | "degrade_manual" | "reject";
   keyword_block_action: "reject" | "aliyun";
+  manual_reminder_enabled: boolean;
+  manual_reminder_reviewer_minutes: number;
+  manual_reminder_escalation_minutes: number;
   secret_set: boolean;
   aliyun_configured: boolean;
   updated_at: string | null;
@@ -212,7 +215,73 @@ export default function ModerationSettingsPage() {
             ) : null}
           </div>
 
-          <div className="vh-card">
+          <div className="vh-card" style={{ marginTop: 16 }}>
+            <div className="vh-card-header">
+              <div>
+                <h2 className="vh-card-title">人工审核提醒</h2>
+                <p className="vh-card-desc">
+                  人工单进入队列后超时未处理，先提醒有审核权限的账号，再升级通知管理员。
+                  计时从「进入人工」开始，判定后自动停止；提醒经消息队列排队发送，不会一次性群发。
+                </p>
+              </div>
+            </div>
+            <div className="vh-form-grid">
+              <div className="vh-field">
+                <label className="vh-label">
+                  <input
+                    type="checkbox"
+                    checked={form.manual_reminder_enabled}
+                    onChange={(event) => patch({ manual_reminder_enabled: event.target.checked })}
+                    disabled={saving}
+                  />{" "}
+                  启用超时提醒
+                </label>
+                <span className="vh-hint">关闭后不发任何提醒邮件</span>
+              </div>
+              <div className="vh-field">
+                <label className="vh-label" htmlFor="mr-reviewer">
+                  首次提醒（分钟）
+                </label>
+                <input
+                  id="mr-reviewer"
+                  className="vh-input"
+                  type="number"
+                  min={1}
+                  max={1440}
+                  value={form.manual_reminder_reviewer_minutes}
+                  onChange={(event) =>
+                    patch({ manual_reminder_reviewer_minutes: Number(event.target.value) })
+                  }
+                  disabled={saving || !form.manual_reminder_enabled}
+                />
+                <span className="vh-hint">
+                  超过这个时间未审核，邮件提醒所有启用的审核权限账号
+                </span>
+              </div>
+              <div className="vh-field">
+                <label className="vh-label" htmlFor="mr-admin">
+                  升级提醒（分钟）
+                </label>
+                <input
+                  id="mr-admin"
+                  className="vh-input"
+                  type="number"
+                  min={5}
+                  max={2880}
+                  value={form.manual_reminder_escalation_minutes}
+                  onChange={(event) =>
+                    patch({ manual_reminder_escalation_minutes: Number(event.target.value) })
+                  }
+                  disabled={saving || !form.manual_reminder_enabled}
+                />
+                <span className="vh-hint">
+                  仍无人处理则通知管理员；无启用管理员时改发超级管理员
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="vh-card" style={{ marginTop: 16 }}>
             <div className="vh-card-header">
               <div>
                 <h2 className="vh-card-title">本地词库</h2>
