@@ -53,6 +53,7 @@ const SKIP_LABEL: Record<string, string> = {
   budget_exceeded: "超预算降级",
   budget_rejected: "超预算拒绝",
   storage_not_public: "存储不可公网访问",
+  image_unavailable: "审核配图获取失败",
 };
 
 const RISK_TONE: Record<string, string> = {
