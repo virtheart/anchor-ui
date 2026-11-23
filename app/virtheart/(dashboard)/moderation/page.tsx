@@ -1,38 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { Icon } from "../../components/icons";
+import { ImagePreview } from "../../components/image-preview";
+import { ModerationProgress } from "../../components/moderation-progress";
 import { apiJson } from "../../lib/api";
 import { formatDateTime } from "../../lib/format";
-
-type ReviewItem = {
-  id: string;
-  app_user_id: string;
-  display_name: string;
-  avatar_url: string | null;
-  target: "display_name" | "avatar";
-  status: "pending" | "approved" | "rejected" | "cancelled";
-  stage: "keyword" | "aliyun" | "manual" | "done";
-  payload: { text?: string; version?: string };
-  baseline: { text?: string; version?: string | null } | null;
-  aliyun_result: {
-    risk_level?: string;
-    labels?: { label: string; description?: string }[];
-    skipped?: string;
-    fallback?: string;
-    polls?: number;
-  } | null;
-  keyword_result: Record<string, unknown> | null;
-  submit_ip: string | null;
-  created_at: string;
-  decided_at: string | null;
-  manual_result: { approved?: boolean; reason?: string } | null;
-};
-
-type ReviewPage = { total: number; items: ReviewItem[] };
+import {
+  type ModerationReview,
+  type ModerationReviewPage,
+  REVIEW_STATUS_LABEL,
+  STATUS_TONE,
+  TARGET_LABEL,
+  reviewProgressText,
+  reviewSteps,
+} from "../../lib/moderation";
 
 const STATUS_TABS: { value: string; label: string }[] = [
   { value: "pending", label: "待处理" },
@@ -41,31 +25,9 @@ const STATUS_TABS: { value: string; label: string }[] = [
   { value: "all", label: "全部" },
 ];
 
-const STAGE_LABEL: Record<string, string> = {
-  keyword: "规则",
-  aliyun: "阿里云",
-  manual: "人工",
-  done: "完成",
-};
-
-const SKIP_LABEL: Record<string, string> = {
-  not_configured: "未配置密钥",
-  budget_exceeded: "超预算降级",
-  budget_rejected: "超预算拒绝",
-  storage_not_public: "存储不可公网访问",
-  image_unavailable: "审核配图获取失败",
-};
-
-const RISK_TONE: Record<string, string> = {
-  high: "is-danger",
-  medium: "is-warning",
-  low: "is-accent",
-  none: "is-accent",
-};
-
 export default function ModerationQueuePage() {
   const [status, setStatus] = useState("pending");
-  const [data, setData] = useState<ReviewPage | null>(null);
+  const [data, setData] = useState<ModerationReviewPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [rejecting, setRejecting] = useState<string | null>(null);
@@ -76,7 +38,7 @@ export default function ModerationQueuePage() {
     setLoading(true);
     setError("");
     try {
-      const page = await apiJson<ReviewPage>(
+      const page = await apiJson<ModerationReviewPage>(
         `/api/admin/moderation/reviews?status=${nextStatus}&limit=50`,
       );
       setData(page);
@@ -91,7 +53,7 @@ export default function ModerationQueuePage() {
     void load(status);
   }, [load, status]);
 
-  async function decide(item: ReviewItem, approved: boolean, note: string) {
+  async function decide(item: ModerationReview, approved: boolean, note: string) {
     if (!approved && !note.trim()) {
       setError("拒绝时必须填写理由");
       return;
@@ -165,37 +127,37 @@ export default function ModerationQueuePage() {
 
       {data?.items.map((item) => {
         const isAvatar = item.target === "avatar";
-        const newLabel = isAvatar
-          ? "新头像"
-          : (item.payload.text ?? "—");
-        const oldLabel = isAvatar
-          ? item.baseline?.version
-            ? "当前头像"
-            : "无头像"
-          : (item.baseline?.text ?? "—");
-        const risk = item.aliyun_result?.risk_level ?? "";
+        const targetLabel = TARGET_LABEL[item.target];
+        const newValue = isAvatar ? "—" : (item.payload.text ?? "—");
+        const oldValue = isAvatar ? "—" : (item.baseline?.text ?? "—");
+        const baselineVersion = item.baseline?.version ?? null;
+        const pendingVersion = item.payload.version ?? null;
+        const steps = reviewSteps(item);
+
         return (
-          <div className="vh-card" key={item.id}>
+          <article className="vh-card vh-review" key={item.id}>
             <div className="vh-card-header">
               <div>
                 <h2 className="vh-card-title">
                   {item.display_name}
-                  <span className={`vh-pill ${isAvatar ? "" : "is-accent"}`} style={{ marginLeft: 8 }}>
-                    {isAvatar ? "头像" : "昵称"}
+                  <span
+                    className={`vh-pill ${isAvatar ? "" : "is-accent"}`}
+                    style={{ marginLeft: 8 }}
+                  >
+                    {targetLabel}
                   </span>
-                  <span className="vh-pill" style={{ marginLeft: 6 }}>
-                    {STAGE_LABEL[item.stage] ?? item.stage}
+                  <span
+                    className={`vh-pill ${STATUS_TONE[item.status]}`}
+                    style={{ marginLeft: 6 }}
+                  >
+                    {REVIEW_STATUS_LABEL[item.status]}
                   </span>
-                  {risk ? (
-                    <span className={`vh-pill ${RISK_TONE[risk] ?? ""}`} style={{ marginLeft: 6 }}>
-                      阿里云 {risk}
-                    </span>
-                  ) : null}
                 </h2>
                 <p className="vh-card-desc">
                   提交于 {formatDateTime(item.created_at)}
                   {item.submit_ip ? ` · IP ${item.submit_ip}` : ""}
-                  {item.decided_at ? ` · 处理于 ${formatDateTime(item.decided_at)}` : ""}
+                  {item.decided_at ? ` · 落定于 ${formatDateTime(item.decided_at)}` : ""}
+                  {item.reviewer_email ? ` · 审核人 ${item.reviewer_email}` : ""}
                 </p>
               </div>
               <Link
@@ -206,71 +168,68 @@ export default function ModerationQueuePage() {
               </Link>
             </div>
 
-            <div className="vh-form-grid">
-              <div className="vh-field">
-                <span className="vh-label">{isAvatar ? "当前头像" : "当前昵称"}</span>
-                {isAvatar ? (
-                  item.display_name ? (
-                    <Image
-                      src={`/api/app/avatars/${item.app_user_id}`}
-                      alt="当前头像"
-                      width={96}
-                      height={96}
-                      unoptimized
-                      style={{ borderRadius: 12 }}
-                    />
+            <div className="vh-review-body">
+              <div className="vh-review-compare">
+                <div className="vh-review-side">
+                  <span className="vh-label">当前{targetLabel}</span>
+                  {isAvatar ? (
+                    baselineVersion || item.avatar_url ? (
+                      <ImagePreview
+                        src={`/api/app/avatars/${item.app_user_id}`}
+                        alt="当前头像"
+                        label="当前生效头像"
+                      />
+                    ) : (
+                      <span className="vh-hint">无头像</span>
+                    )
                   ) : (
-                    <span className="vh-hint">无头像</span>
-                  )
-                ) : (
-                  <div className="vh-input" style={{ background: "transparent" }}>
-                    {oldLabel}
-                  </div>
-                )}
+                    <div className="vh-value-box">{oldValue}</div>
+                  )}
+                </div>
+
+                <div className="vh-review-arrow" aria-hidden="true">
+                  →
+                </div>
+
+                <div className="vh-review-side">
+                  <span className="vh-label">
+                    待审{targetLabel}
+                    {item.status === "pending" ? (
+                      <span className="vh-hint"> · 尚未生效</span>
+                    ) : null}
+                  </span>
+                  {isAvatar ? (
+                    pendingVersion ? (
+                      <ImagePreview
+                        src={`/api/app/avatars/${item.app_user_id}?v=${pendingVersion}`}
+                        alt="待审头像"
+                        label="待审头像（点击图片可放大）"
+                        highlighted
+                      />
+                    ) : (
+                      <span className="vh-hint">—</span>
+                    )
+                  ) : (
+                    <div className="vh-value-box is-strong">{newValue}</div>
+                  )}
+                </div>
               </div>
 
-              <div className="vh-field">
-                <span className="vh-label">{isAvatar ? "待审头像" : "待审昵称"}</span>
-                {isAvatar && item.payload.version ? (
-                  <Image
-                    src={`/api/app/avatars/${item.app_user_id}?v=${item.payload.version}`}
-                    alt="待审头像"
-                    width={96}
-                    height={96}
-                    unoptimized
-                    style={{ borderRadius: 12, border: "2px solid var(--vh-accent, #6366f1)" }}
-                  />
-                ) : (
-                  <div className="vh-input" style={{ background: "transparent" }}>
-                    {newLabel}
-                  </div>
-                )}
-              </div>
-
-              <div className="vh-field">
-                <span className="vh-label">审核轨迹</span>
-                <span className="vh-hint">
-                  {item.aliyun_result?.skipped
-                    ? `阿里云已跳过：${SKIP_LABEL[item.aliyun_result.skipped] ?? item.aliyun_result.skipped}`
-                    : null}
-                  {item.aliyun_result?.fallback
-                    ? `转人工原因：${item.aliyun_result.fallback}`
-                    : null}
-                  {item.aliyun_result?.labels?.length
-                    ? `命中标签：${item.aliyun_result.labels.map((l) => l.label).join("、")}`
-                    : null}
-                  {!item.aliyun_result?.skipped && !item.aliyun_result?.labels?.length
-                    ? `已轮询 ${item.aliyun_result?.polls ?? 0} 次`
-                    : null}
-                  {item.manual_result?.reason ? ` · 人工意见：${item.manual_result.reason}` : null}
-                </span>
+              <div className="vh-review-progress">
+                <div className="vh-review-progress-head">
+                  <span className="vh-label">审核进度</span>
+                  <span className="vh-hint">{reviewProgressText(item)}</span>
+                </div>
+                <ModerationProgress steps={steps} />
               </div>
             </div>
 
             {item.status === "pending" ? (
               <div className="vh-card-footer">
                 <span className="vh-hint">
-                  {item.stage === "aliyun" ? "等待阿里云结果，通常 1 分钟内自动落定" : "需要人工判断"}
+                  {item.stage === "manual"
+                    ? "确认内容合规后点「通过并生效」，会立刻替换用户看到的值"
+                    : "等待自动审核落定，也可以直接人工判定"}
                 </span>
                 <div className="vh-actions">
                   <button
@@ -327,7 +286,7 @@ export default function ModerationQueuePage() {
                 </div>
               </div>
             ) : null}
-          </div>
+          </article>
         );
       })}
     </>

@@ -2173,3 +2173,298 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ------------------------------------------------------------------------- */
+/* 内容审核队列：三步进度时间线 + 头像对比 + 灯箱放大                          */
+/* ------------------------------------------------------------------------- */
+
+.vh-review-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  gap: 24px;
+}
+
+.vh-review-compare {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.vh-review-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vh-review-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-value-box {
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--vh-border-subtle);
+  border-radius: 12px;
+  background: var(--vh-surface-muted);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.vh-value-box.is-strong {
+  border-color: var(--vh-accent);
+  background: var(--vh-accent-soft);
+  color: var(--vh-accent-ink);
+  font-weight: 500;
+}
+
+.vh-review-progress {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--vh-border-subtle);
+  border-radius: 12px;
+  background: var(--vh-surface-muted);
+}
+
+.vh-review-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* 头像缩略图：点一下放大 */
+.vh-thumb {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 1px solid var(--vh-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--vh-surface-muted);
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.vh-thumb.is-highlighted {
+  border-color: var(--vh-accent);
+  box-shadow: 0 0 0 2px var(--vh-accent-soft);
+}
+
+.vh-thumb-zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(22, 24, 29, 0.72);
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.vh-thumb:hover .vh-thumb-zoom,
+.vh-thumb:focus-visible .vh-thumb-zoom {
+  opacity: 1;
+}
+
+/* 灯箱 */
+.vh-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: rgba(18, 20, 25, 0.86);
+  cursor: zoom-out;
+}
+
+.vh-lightbox-close {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vh-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.vh-lightbox-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  cursor: default;
+}
+
+.vh-lightbox-image {
+  max-width: min(90vw, 720px);
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vh-lightbox-figure figcaption {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+}
+
+/* 三步时间线 */
+.vh-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vh-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.vh-step:last-child {
+  padding-bottom: 0;
+}
+
+/* 竖线：从圆点下方连到下一个圆点 */
+.vh-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: 0;
+  width: 2px;
+  background: var(--vh-border-strong);
+}
+
+.vh-step-dot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--vh-border-strong);
+  border-radius: 50%;
+  background: var(--vh-surface);
+  color: var(--vh-text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.vh-step.is-pass .vh-step-dot {
+  border-color: var(--vh-success);
+  background: var(--vh-success);
+  color: #fff;
+}
+
+.vh-step.is-warn .vh-step-dot,
+.vh-step.is-active .vh-step-dot {
+  border-color: var(--vh-accent);
+  background: var(--vh-accent);
+  color: #fff;
+}
+
+.vh-step.is-block .vh-step-dot {
+  border-color: var(--vh-danger);
+  background: var(--vh-danger);
+  color: #fff;
+}
+
+.vh-step.is-active .vh-step-dot {
+  box-shadow: 0 0 0 4px var(--vh-accent-soft);
+}
+
+.vh-step-body {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-top: 2px;
+}
+
+.vh-step-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vh-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.vh-step-state {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--vh-text-tertiary);
+}
+
+.vh-step.is-pass .vh-step-state {
+  color: var(--vh-success);
+}
+
+.vh-step.is-warn .vh-step-state,
+.vh-step.is-active .vh-step-state {
+  color: var(--vh-accent-ink);
+}
+
+.vh-step.is-block .vh-step-state {
+  color: var(--vh-danger);
+}
+
+.vh-step-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vh-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .vh-review-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .vh-lightbox {
+    padding: 24px;
+  }
+
+  .vh-review-compare {
+    gap: 8px;
+  }
+}
