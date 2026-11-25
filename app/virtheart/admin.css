@@ -702,6 +702,103 @@ body {
   margin-top: 0;
 }
 
+.vh-push-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vh-push-form > .vh-card {
+  margin-top: 0;
+}
+
+.vh-push-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vh-push-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  background: var(--vh-text);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vh-push-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.vh-push-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vh-push-vendors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.vh-push-vendors > .vh-card {
+  margin-top: 0;
+}
+
+.vh-vendor-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: var(--vh-surface-muted);
+  border: 1px solid var(--vh-border-subtle);
+  border-radius: 11px;
+  color: var(--vh-text-secondary);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.vh-vendor-note {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--vh-border-subtle);
+}
+
+.vh-card.vh-push-save-card {
+  padding: 0 24px;
+}
+
+.vh-push-save-card .vh-card-footer {
+  margin-top: 0;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  border-top: 0;
+}
+
+.vh-push-secondary {
+  margin-top: 16px;
+}
+
 .vh-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1479,6 +1576,10 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .vh-push-vendors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .vh-grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1550,6 +1651,19 @@ body {
 @media (max-width: 720px) {
   .vh-form-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vh-push-vendors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vh-push-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vh-card.vh-push-save-card {
+    padding: 0 20px;
   }
 
   .vh-stats {

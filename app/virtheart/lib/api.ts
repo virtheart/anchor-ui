@@ -765,6 +765,11 @@ export type GetuiSettings = {
   app_secret_set: boolean;
   master_secret_set: boolean;
   xiaomi_channel_id: string | null;
+  xiaomi_collaboration_channel_id: string | null;
+  oppo_channel_id: string | null;
+  oppo_category: string | null;
+  oppo_notify_level: 1 | 2 | 16;
+  vivo_category: string | null;
   configured: boolean;
   updated_at: string | null;
 };
@@ -776,6 +781,11 @@ export type GetuiSettingsPayload = {
   app_secret?: string;
   master_secret?: string;
   xiaomi_channel_id: string | null;
+  xiaomi_collaboration_channel_id: string | null;
+  oppo_channel_id: string | null;
+  oppo_category: string | null;
+  oppo_notify_level: 1 | 2 | 16;
+  vivo_category: string | null;
   clear_app_secret?: boolean;
   clear_master_secret?: boolean;
 };
